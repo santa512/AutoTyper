@@ -7,7 +7,7 @@
     <Border x:Name="AppSurface" Padding="24" Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
         <Grid>
         <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-        <Border x:Name="AudioPanel" Grid.Column="1" Width="240" Margin="20,0,0,0" Padding="16" CornerRadius="12" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+        <Border x:Name="AudioPanel" Visibility="Collapsed" Grid.Column="1" Width="240" Margin="20,0,0,0" Padding="16" CornerRadius="12" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
             <Grid RowSpacing="12">
                 <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
                 <Grid><TextBlock Text="Audio" FontSize="22" FontWeight="SemiBold" /><Button x:Name="AudioRefreshButton" HorizontalAlignment="Right" Width="30" Height="30" MinWidth="30" Padding="0" Click="AudioRefresh_Click" ToolTipService.ToolTip="Refresh audio devices" AutomationProperties.Name="Refresh audio devices"><FontIcon Glyph="&#xE72C;" FontSize="14" /></Button></Grid>
@@ -46,15 +46,14 @@
             </Grid.ColumnDefinitions>
         <StackPanel Spacing="6">
             <StackPanel Orientation="Horizontal" Spacing="12">
+                <Image Source="ms-appx:///Assets/AutoTyper.svg" Width="32" Height="32" VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw" />
                 <TextBlock Text="Auto Typer" FontSize="30" FontWeight="SemiBold" />
                 <Border Padding="8,3" CornerRadius="5" VerticalAlignment="Center"
                         Background="{ThemeResource SubtleFillColorSecondaryBrush}">
-                    <TextBlock Text="v0.3.2" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    <TextBlock x:Name="VersionBadge" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                 </Border>
             </StackPanel>
-            <TextBlock
-                Text="Type into your focused app with a natural pace and rhythm."
-                Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+
         </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Top">
             <ToggleButton
@@ -69,7 +68,7 @@
             <Button x:Name="SharingSettingsButton" Click="SharingSettings_Click" Width="36" Height="36" MinWidth="36" Padding="0" AutomationProperties.Name="Settings" ToolTipService.ToolTip="Settings">
                 <FontIcon Glyph="&#xE713;" FontSize="17" />
             </Button>
-            <ToggleButton x:Name="AudioPanelButton" IsChecked="True" Click="AudioPanel_Click" Width="36" Height="36" MinWidth="36" Padding="0" AutomationProperties.Name="Show audio panel" ToolTipService.ToolTip="Show or hide audio panel"><FontIcon Glyph="&#xE700;" FontSize="17" /></ToggleButton>
+            <ToggleButton x:Name="AudioPanelButton" IsChecked="False" Click="AudioPanel_Click" Width="36" Height="36" MinWidth="36" Padding="0" AutomationProperties.Name="Show audio panel" ToolTipService.ToolTip="Show or hide audio panel"><FontIcon Glyph="&#xE700;" FontSize="17" /></ToggleButton>
             </StackPanel>
         </Grid>
 
@@ -95,9 +94,7 @@
                         </Grid.ColumnDefinitions>
                     <StackPanel Spacing="4" VerticalAlignment="Center">
                         <TextBlock Text="Practice text" FontSize="18" FontWeight="SemiBold" />
-                        <TextBlock
-                            Text="Edit this text, then press Start or use the selected hotkey."
-                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+
                     </StackPanel>
                         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                         <ComboBox x:Name="TranslationLanguage" Width="154" Height="36" MinHeight="36" VerticalAlignment="Center" AutomationProperties.Name="Translation language"
@@ -385,40 +382,41 @@
                         <TextBlock Text="Global shortcuts work from other apps. Select the pencil, then press a combination. Changes apply when you save." TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                         <Grid ColumnSpacing="12">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="220" /><ColumnDefinition Width="36" /></Grid.ColumnDefinitions>
-                            <TextBlock Text="Auto type start / pause" VerticalAlignment="Center" />
-                            <TextBox x:Name="HotkeyInput" Grid.Column="1" IsReadOnly="True" KeyDown="HotkeyInput_KeyDown" AutomationProperties.Name="Auto type start / pause hotkey" />
-                            <Button x:Name="RecordHotkeyButton" Grid.Column="2" Tag="Typing" Click="RecordHotkeyButton_Click" Width="36" Height="36" MinWidth="36" Padding="0" AutomationProperties.Name="Change Auto type start / pause hotkey" ToolTipService.ToolTip="Record hotkey"><FontIcon Glyph="&#xE70F;" FontSize="15" /></Button>
+                            <TextBlock Text="Typing start / pause / resume" VerticalAlignment="Center" />
+                            <TextBox x:Name="HotkeyInput" Grid.Column="1" IsReadOnly="True" KeyDown="HotkeyInput_KeyDown" AutomationProperties.Name="Typing start / pause / resume hotkey" />
+                            <Button x:Name="RecordHotkeyButton" Grid.Column="2" Tag="Typing" Click="RecordHotkeyButton_Click" Width="36" Height="36" MinWidth="36" Padding="0" AutomationProperties.Name="Change Typing start / pause / resume hotkey" ToolTipService.ToolTip="Record a new shortcut; Save to apply"><FontIcon Glyph="&#xE70F;" FontSize="15" /></Button>
                         </Grid>
                         <Grid ColumnSpacing="12">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="220" /><ColumnDefinition Width="36" /></Grid.ColumnDefinitions>
                             <TextBlock Text="Screenshot" VerticalAlignment="Center" />
                             <TextBox x:Name="ScreenshotHotkeyInput" Grid.Column="1" IsReadOnly="True" KeyDown="HotkeyInput_KeyDown" AutomationProperties.Name="Screenshot hotkey" />
-                            <Button x:Name="ScreenshotHotkeyButton" Grid.Column="2" Tag="Screenshot" Click="RecordHotkeyButton_Click" Width="36" Height="36" MinWidth="36" Padding="0" AutomationProperties.Name="Change Screenshot hotkey" ToolTipService.ToolTip="Record hotkey"><FontIcon Glyph="&#xE70F;" FontSize="15" /></Button>
+                            <Button x:Name="ScreenshotHotkeyButton" Grid.Column="2" Tag="Screenshot" Click="RecordHotkeyButton_Click" Width="36" Height="36" MinWidth="36" Padding="0" AutomationProperties.Name="Change Screenshot hotkey" ToolTipService.ToolTip="Record a new shortcut; Save to apply"><FontIcon Glyph="&#xE70F;" FontSize="15" /></Button>
                         </Grid>
                         <Grid ColumnSpacing="12">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="220" /><ColumnDefinition Width="36" /></Grid.ColumnDefinitions>
                             <TextBlock Text="Instant share" VerticalAlignment="Center" />
                             <TextBox x:Name="ShareHotkeyInput" Grid.Column="1" IsReadOnly="True" KeyDown="HotkeyInput_KeyDown" AutomationProperties.Name="Instant share hotkey" />
-                            <Button x:Name="ShareHotkeyButton" Grid.Column="2" Tag="Share" Click="RecordHotkeyButton_Click" Width="36" Height="36" MinWidth="36" Padding="0" AutomationProperties.Name="Change Instant share hotkey" ToolTipService.ToolTip="Record hotkey"><FontIcon Glyph="&#xE70F;" FontSize="15" /></Button>
+                            <Button x:Name="ShareHotkeyButton" Grid.Column="2" Tag="Share" Click="RecordHotkeyButton_Click" Width="36" Height="36" MinWidth="36" Padding="0" AutomationProperties.Name="Change Instant share hotkey" ToolTipService.ToolTip="Record a new shortcut; Save to apply"><FontIcon Glyph="&#xE70F;" FontSize="15" /></Button>
                         </Grid>
                         <Grid ColumnSpacing="12">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="220" /><ColumnDefinition Width="36" /></Grid.ColumnDefinitions>
                             <TextBlock Text="QR code" VerticalAlignment="Center" />
                             <TextBox x:Name="QrHotkeyInput" Grid.Column="1" IsReadOnly="True" KeyDown="HotkeyInput_KeyDown" AutomationProperties.Name="QR code hotkey" />
-                            <Button x:Name="QrHotkeyButton" Grid.Column="2" Tag="QR" Click="RecordHotkeyButton_Click" Width="36" Height="36" MinWidth="36" Padding="0" AutomationProperties.Name="Change QR code hotkey" ToolTipService.ToolTip="Record hotkey"><FontIcon Glyph="&#xE70F;" FontSize="15" /></Button>
+                            <Button x:Name="QrHotkeyButton" Grid.Column="2" Tag="QR" Click="RecordHotkeyButton_Click" Width="36" Height="36" MinWidth="36" Padding="0" AutomationProperties.Name="Change QR code hotkey" ToolTipService.ToolTip="Record a new shortcut; Save to apply"><FontIcon Glyph="&#xE70F;" FontSize="15" /></Button>
                         </Grid>
                         <Grid ColumnSpacing="12">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="220" /><ColumnDefinition Width="36" /></Grid.ColumnDefinitions>
                             <TextBlock Text="Text extract" VerticalAlignment="Center" />
                             <TextBox x:Name="TextExtractHotkeyInput" Grid.Column="1" IsReadOnly="True" KeyDown="HotkeyInput_KeyDown" AutomationProperties.Name="Text extract hotkey" />
-                            <Button x:Name="TextExtractHotkeyButton" Grid.Column="2" Tag="Text Extract" Click="RecordHotkeyButton_Click" Width="36" Height="36" MinWidth="36" Padding="0" AutomationProperties.Name="Change Text extract hotkey" ToolTipService.ToolTip="Record hotkey"><FontIcon Glyph="&#xE70F;" FontSize="15" /></Button>
+                            <Button x:Name="TextExtractHotkeyButton" Grid.Column="2" Tag="Text Extract" Click="RecordHotkeyButton_Click" Width="36" Height="36" MinWidth="36" Padding="0" AutomationProperties.Name="Change Text extract hotkey" ToolTipService.ToolTip="Record a new shortcut; Save to apply"><FontIcon Glyph="&#xE70F;" FontSize="15" /></Button>
                         </Grid>
                         <Grid ColumnSpacing="12">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="220" /><ColumnDefinition Width="36" /></Grid.ColumnDefinitions>
                             <TextBlock Text="Instant translate from clipboard" VerticalAlignment="Center" TextWrapping="Wrap" />
                             <TextBox x:Name="TranslateHotkeyInput" Grid.Column="1" IsReadOnly="True" KeyDown="HotkeyInput_KeyDown" AutomationProperties.Name="Instant translate from clipboard hotkey" />
-                            <Button x:Name="TranslateHotkeyButton" Grid.Column="2" Tag="Translate" Click="RecordHotkeyButton_Click" Width="36" Height="36" MinWidth="36" Padding="0" AutomationProperties.Name="Change Instant translate from clipboard hotkey" ToolTipService.ToolTip="Record hotkey"><FontIcon Glyph="&#xE70F;" FontSize="15" /></Button>
+                            <Button x:Name="TranslateHotkeyButton" Grid.Column="2" Tag="Translate" Click="RecordHotkeyButton_Click" Width="36" Height="36" MinWidth="36" Padding="0" AutomationProperties.Name="Change Instant translate from clipboard hotkey" ToolTipService.ToolTip="Record a new shortcut; Save to apply"><FontIcon Glyph="&#xE70F;" FontSize="15" /></Button>
                         </Grid>
+                        <TextBlock Text="The typing shortcut starts when idle and pauses/resumes an active run. Stop is button-only. Focus changes resume automatically when you return to the original application." TextWrapping="Wrap" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                         <TextBlock Text="Instant translate requires Microsoft Translator API settings. Its shortcut activates after configuration is saved." TextWrapping="Wrap" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                         <TextBlock x:Name="HotkeyStatusText" TextWrapping="Wrap" FontSize="12" AutomationProperties.LiveSetting="Polite" />
                     </StackPanel>

@@ -146,6 +146,7 @@ public sealed partial class MainWindow : Window
                 Activate();
                 StopButton.IsEnabled = true;
         StopButton.Content = "Cancel";
+        RefreshTypingTooltips();
                 StatusText.Text = "Uploading";
                 RegionSelectionText.Text = "Uploading screenshot to your public R2 bucket…";
                 Uri link = await new ScreenshotShareClient(ShareHttpClient).UploadAsync(png, _sharingSettings!, shareToken);
@@ -186,6 +187,7 @@ public sealed partial class MainWindow : Window
                 SourceBox.IsReadOnly = true;
                 StopButton.IsEnabled = true;
         StopButton.Content = "Cancel";
+        RefreshTypingTooltips();
                 // Capture while hidden, then restore the UI during recognition.
                 CapturedScreen capture = await Task.Run(() => ScreenCapture.Capture(textRegion));
                 if (_isClosing) return;
@@ -374,6 +376,7 @@ public sealed partial class MainWindow : Window
         _sharingCompletion = new(TaskCreationOptions.RunContinuationsAsynchronously);
         MainContent.Visibility = Visibility.Collapsed;
         SharingPanel.Visibility = Visibility.Visible;
+        RefreshActionTooltips();
         RecordHotkeyButton.IsEnabled = _windowSubclassed;
         SettingsScroller.UpdateLayout();
         UpdateSettingsEndPadding();
@@ -692,6 +695,8 @@ public sealed partial class MainWindow : Window
             new("Text Extract", "OCR / Text extract", "\uE8E9", Shortcut("Text Extract", 4), ready),
             new("Screenshot", "Screenshot", "\uE722", Shortcut("Screenshot", 1), ready),
             new("Share", "Instant share", "\uE72D", Shortcut("Share", 2), ready && _sharingSettings is not null),
+            new("Typing", _isRunning ? (_isPaused ? "Resume typing" : "Pause typing") : "Start typing", "\uE768", Shortcut("Typing", 0), !_isReadingClipboard && !_isSelectingRegion && _sharingCompletion is null),
+            new("Translate", "Translate clipboard", "\uF2B7", Shortcut("Translate", 5), ready && _translationSettings.IsConfigured),
             new("Settings", "Settings", "\uE713", Enabled: ready, SeparatorBefore: true),
             new("Exit", "Exit", "\uE711", SeparatorBefore: true)
         ];
@@ -897,6 +902,9 @@ public sealed partial class MainWindow : Window
         _audioPersistSettings = registerHotkeys;
         _windowSubclassProc = WindowSubclassProc;
         InitializeComponent();
+        VersionBadge.Text = "v" + (typeof(MainWindow).Assembly.GetCustomAttributes(typeof(System.Reflection.AssemblyInformationalVersionAttribute), false)
+            .OfType<System.Reflection.AssemblyInformationalVersionAttribute>().FirstOrDefault()?.InformationalVersion.Split('+')[0]
+            ?? typeof(MainWindow).Assembly.GetName().Version?.ToString(3) ?? "unknown");
         _summaryRequestOverride = summaryRequest;
         _summarySettings = initialSummary ?? (registerHotkeys ? SummarySettingsStore.Load() : new());
         MainSummaryPanel.Expanding += (_, _) => MainSummaryPanel.Width = 300;
@@ -962,6 +970,7 @@ public sealed partial class MainWindow : Window
         SourceBox.IsReadOnly = true;
         StopButton.IsEnabled = true;
         StopButton.Content = "Cancel";
+        RefreshTypingTooltips();
         EndHotkeyRecording();
         try
         {
@@ -1085,6 +1094,7 @@ public sealed partial class MainWindow : Window
                 _resumeSignal?.TrySetResult(true);
                 _resumeSignal = null;
                 StopButton.Content = "Pause";
+        RefreshTypingTooltips();
                 StatusText.Text = _isCountingDown ? "Getting ready" : "Typing";
             }
             else
@@ -1093,6 +1103,7 @@ public sealed partial class MainWindow : Window
                 _resumeSignal = new TaskCompletionSource<bool>(
                     TaskCreationOptions.RunContinuationsAsynchronously);
                 StopButton.Content = "Resume";
+        RefreshTypingTooltips();
                 StatusText.Text = "Paused";
             }
 
@@ -1140,6 +1151,7 @@ public sealed partial class MainWindow : Window
         StartPauseButton.Content = "Stop";
         StopButton.IsEnabled = true;
         StopButton.Content = "Pause";
+        RefreshTypingTooltips();
         StatusText.Text = "Typing";
         ActivityText.Text = string.Empty;
 
@@ -1177,6 +1189,7 @@ public sealed partial class MainWindow : Window
         _focusPaused = false;
             StartPauseButton.Content = "Start";
             StopButton.Content = "Pause";
+        RefreshTypingTooltips();
             StopButton.IsEnabled = false;
             UpdateProgressText();
         }
@@ -1718,8 +1731,10 @@ public sealed partial class MainWindow : Window
         var titleBar = AppWindow.TitleBar;
         titleBar.BackgroundColor = background;
         titleBar.InactiveBackgroundColor = background;
-        titleBar.ForegroundColor = foreground;
-        titleBar.InactiveForegroundColor = foreground;
+        // Keep the window title for task switching, but show branding only in the main heading.
+        titleBar.IconShowOptions = Microsoft.UI.Windowing.IconShowOptions.HideIconAndSystemMenu;
+        titleBar.ForegroundColor = Microsoft.UI.Colors.Transparent;
+        titleBar.InactiveForegroundColor = Microsoft.UI.Colors.Transparent;
         titleBar.ButtonBackgroundColor = background;
         titleBar.ButtonInactiveBackgroundColor = background;
         titleBar.ButtonForegroundColor = foreground;
@@ -1740,7 +1755,7 @@ public sealed partial class MainWindow : Window
             Microsoft.UI.Windowing.AppWindow.GetFromWindowId(
                 Microsoft.UI.Win32Interop.GetWindowIdFromWindow(_windowHandle));
         double windowScale = Math.Max(96u, GetDpiForWindow(_windowHandle)) / 96d;
-        appWindow.Resize(new Windows.Graphics.SizeInt32((int)Math.Ceiling(1280 * windowScale), (int)Math.Ceiling(820 * windowScale)));
+        appWindow.Resize(new Windows.Graphics.SizeInt32((int)Math.Ceiling(900 * windowScale), (int)Math.Ceiling(820 * windowScale)));
         appWindow.SetIcon(System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", "AutoTyper.ico"));
 
         if (!SetWindowSubclass(
@@ -1776,12 +1791,28 @@ public sealed partial class MainWindow : Window
         RefreshActionTooltips();
     }
 
+    private string ActionShortcut(string action, int index) => _activeHotkeys[action].Label
+        + (SharingPanel.Visibility == Visibility.Visible ? " · paused in Settings"
+            : _globalHotkeys?.IsRegistered(GlobalHotkeyId + index) == true ? "" : " · unavailable");
+
+    private void RefreshTypingTooltips()
+    {
+        if (StartPauseButton is null || StopButton is null) return;
+        string shortcut = ActionShortcut("Typing", 0);
+        ToolTipService.SetToolTip(StartPauseButton, StartPauseButton.Content?.ToString() == "Stop"
+            ? $"Stop this run. Shortcut {shortcut} pauses/resumes; it does not stop."
+            : $"Start typing ({shortcut}). Focus the destination application during the countdown.");
+        string label = StopButton.Content?.ToString() ?? "Pause";
+        ToolTipService.SetToolTip(StopButton, label == "Cancel" ? "Cancel the current operation"
+            : $"{label} typing ({shortcut}). Focus changes wait for the original application automatically.");
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(StartPauseButton, StartPauseButton.Content?.ToString() == "Stop" ? "Stop typing" : "Start typing");
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(StopButton, label == "Cancel" ? "Cancel current operation" : label + " typing");
+    }
+
     private void RefreshActionTooltips()
     {
-        string Shortcut(string action, int index) => _activeHotkeys[action].Label
-            + (_globalHotkeys?.IsRegistered(GlobalHotkeyId + index) == true ? "" : " · unavailable");
-        ToolTipService.SetToolTip(StartPauseButton, "Start a new run or stop the current run");
-        ToolTipService.SetToolTip(StopButton, $"Pause / resume typing ({Shortcut("Typing", 0)}); cancel other active operations");
+        string Shortcut(string action, int index) => ActionShortcut(action, index);
+        RefreshTypingTooltips();
         ToolTipService.SetToolTip(ScreenshotToolButton, $"Screenshot ({Shortcut("Screenshot", 1)}) — save PNG, or copy image when clipboard is on.");
         ToolTipService.SetToolTip(ShareToolButton, _sharingSettings is null
             ? "Configure your Cloudflare bucket in Settings to enable sharing."
@@ -1866,7 +1897,7 @@ public sealed partial class MainWindow : Window
             IntPtr result = DefSubclassProc(hWnd, message, wParam, lParam);
             var limits = Marshal.PtrToStructure<WindowSizeLimits>(lParam);
             double scale = Math.Max(96u, GetDpiForWindow(hWnd)) / 96d;
-            int minimumWidth = AudioPanel.Visibility == Visibility.Visible ? 1200 : 940;
+            int minimumWidth = AudioPanel.Visibility == Visibility.Visible ? 1060 : 800;
             limits.MinimumTrack.X = Math.Max(limits.MinimumTrack.X, (int)Math.Ceiling(minimumWidth * scale));
             limits.MinimumTrack.Y = Math.Max(limits.MinimumTrack.Y, (int)Math.Ceiling(600 * scale));
             Marshal.StructureToPtr(limits, lParam, false);

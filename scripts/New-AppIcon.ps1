@@ -6,32 +6,36 @@ foreach ($size in @(16, 32, 48, 64, 128, 256)) {
     $bitmap = [System.Drawing.Bitmap]::new($size, $size)
     $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
     $graphics.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
-    $graphics.ScaleTransform($size / 256.0, $size / 256.0)
-    $background = [System.Drawing.SolidBrush]::new([System.Drawing.Color]::FromArgb(255, 30, 77, 183))
-    $keys = [System.Drawing.SolidBrush]::new([System.Drawing.Color]::White)
-    $accent = [System.Drawing.SolidBrush]::new([System.Drawing.Color]::FromArgb(255, 255, 196, 68))
-    $shape = [System.Drawing.Drawing2D.GraphicsPath]::new()
-    $shape.AddArc(8, 8, 64, 64, 180, 90)
-    $shape.AddArc(184, 8, 64, 64, 270, 90)
-    $shape.AddArc(184, 184, 64, 64, 0, 90)
-    $shape.AddArc(8, 184, 64, 64, 90, 90)
-    $shape.CloseFigure()
-    $graphics.FillPath($background, $shape)
-    for ($row = 0; $row -lt 3; $row++) {
-        for ($column = 0; $column -lt 5; $column++) {
-            $keyBrush = if ($row -eq 1 -and $column -eq 2) { $accent } else { $keys }
-            $graphics.FillRectangle($keyBrush, 41 + $column * 36, 63 + $row * 36, 28, 26)
+    $graphics.ScaleTransform($size / 24.0, $size / 24.0)
+    # The supplied SVG uses black outlines. A light backing keeps Windows icons
+    # readable on both dark and light taskbars while retaining the exact symbol.
+    $graphics.Clear([System.Drawing.Color]::Transparent)
+    $pen = [System.Drawing.Pen]::new([System.Drawing.Color]::FromArgb(255,22,138,192),1.91)
+    [xml]$svg = Get-Content -LiteralPath (Join-Path $PSScriptRoot '../Assets/AutoTyper.svg') -Raw
+    $culture = [Globalization.CultureInfo]::InvariantCulture
+    function Number($value) { [float]::Parse($value, $culture) }
+    foreach ($node in $svg.DocumentElement.ChildNodes) {
+        switch ($node.LocalName) {
+            'line' { $graphics.DrawLine($pen,(Number $node.x1),(Number $node.y1),(Number $node.x2),(Number $node.y2)) }
+            'polyline' {
+                $values=$node.points -split '[ ,]+'; $points=[Collections.Generic.List[System.Drawing.PointF]]::new()
+                for($i=0;$i -lt $values.Length;$i+=2) { $points.Add([System.Drawing.PointF]::new((Number $values[$i]),(Number $values[$i+1]))) }
+                $graphics.DrawLines($pen,$points.ToArray())
+            }
+            'rect' {
+                $x=Number $node.x; $y=Number $node.y; $w=Number $node.width; $h=Number $node.height; $d=2*(Number $node.rx)
+                $shape=[System.Drawing.Drawing2D.GraphicsPath]::new()
+                $shape.AddArc($x,$y,$d,$d,180,90); $shape.AddArc($x+$w-$d,$y,$d,$d,270,90)
+                $shape.AddArc($x+$w-$d,$y+$h-$d,$d,$d,0,90); $shape.AddArc($x,$y+$h-$d,$d,$d,90,90)
+                $shape.CloseFigure(); $graphics.DrawPath($pen,$shape); $shape.Dispose()
+            }
         }
     }
-    $graphics.FillRectangle($keys, 77, 175, 100, 18)
     $memory = [System.IO.MemoryStream]::new()
     $bitmap.Save($memory, [System.Drawing.Imaging.ImageFormat]::Png)
     $images += ,@($size, $memory.ToArray())
     $memory.Dispose()
-    $shape.Dispose()
-    $background.Dispose()
-    $keys.Dispose()
-    $accent.Dispose()
+    $pen.Dispose()
     $graphics.Dispose()
     $bitmap.Dispose()
 }
@@ -59,3 +63,5 @@ try {
     $writer.Dispose()
     $stream.Dispose()
 }
+
+Copy-Item -LiteralPath $iconPath -Destination (Join-Path $PSScriptRoot "../native/resources/AutoTyperCompact.ico") -Force

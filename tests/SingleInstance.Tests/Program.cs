@@ -4,6 +4,12 @@ using System.Diagnostics;
 if (args.Length != 0)
 {
     using var instance = new SingleInstance(args[1]);
+    if (args[0] == "--wait")
+    {
+        try { instance.EnterOrActivateExisting(TimeSpan.FromMilliseconds(150)); throw new Exception("Expected timeout"); }
+        catch (TimeoutException) { Console.WriteLine("TIMEOUT_REPORTED"); }
+        return;
+    }
     if (args[0] == "--race") { Console.WriteLine("READY"); Console.ReadLine(); }
     bool owns = instance.TryAcquire();
     Console.WriteLine(owns ? "OWNED" : "BLOCKED");
@@ -19,6 +25,9 @@ using (var primary = new SingleInstance(scope))
     using var duplicate = Child("--probe",scope);
     Require(Line(duplicate)=="BLOCKED", "Another process cannot acquire the same user/session instance");
     Wait(duplicate);
+    using var waiting = Child("--wait", scope);
+    Require(Line(waiting) == "TIMEOUT_REPORTED", "An owner without a responsive window reports failure instead of silently exiting");
+    Wait(waiting);
 }
 using (var restarted = Child("--probe",scope))
 {
