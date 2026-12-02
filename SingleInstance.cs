@@ -34,7 +34,7 @@ internal sealed class SingleInstance : IDisposable
         return _ownsMutex;
     }
 
-    internal bool EnterOrActivateExisting()
+    internal bool EnterOrActivateExisting(TimeSpan? timeout = null)
     {
         var timer = Stopwatch.StartNew();
         do
@@ -43,9 +43,9 @@ internal sealed class SingleInstance : IDisposable
             if (TryActivateExistingWindow()) return false;
             // A simultaneous first launch may still be constructing its window.
             Thread.Sleep(50);
-        } while (timer.Elapsed < TimeSpan.FromSeconds(15));
+        } while (timer.Elapsed < (timeout ?? TimeSpan.FromSeconds(15)));
         // Never open a competing window if the owner is slow or unresponsive.
-        return false;
+        throw new TimeoutException("Auto Typer is already running, but its window is not responding. Wait a moment and try again. If it remains stuck, end AutoTyper in Task Manager, then reopen it.");
     }
 
     internal void PublishWindow(IntPtr window)

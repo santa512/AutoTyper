@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.6
+
+- Report unresponsive-instance startup failures instead of exiting silently; save managed startup diagnostics locally.
+- Read the home version from assembly metadata and follow the latest x64 release in website download links.
+- Include the compact home layout, updated shortcut tooltips and transparent keyboard logo.
+
 ## 0.3.5 — 2026-11-24 (main x64)
 
 - Send scan-code keyboard events for layout-supported characters, with Unicode fallback, to improve remote-desktop forwarding.

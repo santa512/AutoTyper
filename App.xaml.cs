@@ -10,10 +10,28 @@ public partial class App : Application
 
     public App()
     {
-        InitializeComponent();
+        StartupDiagnostics.Write("Starting application");
+        AppDomain.CurrentDomain.UnhandledException += (_, e) =>
+            StartupDiagnostics.Report(e.ExceptionObject as Exception ?? new Exception("Unhandled runtime failure"));
+        UnhandledException += (_, e) => StartupDiagnostics.Report(e.Exception);
+        try { InitializeComponent(); }
+        catch (Exception e) { StartupDiagnostics.Report(e); throw; }
     }
 
     protected override void OnLaunched(LaunchActivatedEventArgs args)
+    {
+        try { Launch(); }
+        catch (Exception e)
+        {
+            StartupDiagnostics.Report(e);
+            _instance?.Dispose();
+            _instance = null;
+            Environment.ExitCode = 1;
+            Exit();
+        }
+    }
+
+    private void Launch()
     {
         if (Environment.GetCommandLineArgs().Contains("--caption-self-test"))
         {
@@ -54,6 +72,7 @@ public partial class App : Application
         _instance = new SingleInstance();
         if (!_instance.EnterOrActivateExisting())
         {
+            StartupDiagnostics.Write("Activated existing instance; closing duplicate launch");
             _instance.Dispose();
             _instance = null;
             Exit();
@@ -81,6 +100,7 @@ public partial class App : Application
             _instance = null;
         };
         _window.Activate();
+        StartupDiagnostics.Write("Main window activated");
         if (Environment.GetCommandLineArgs().Contains("--startup") && _window is MainWindow main)
             _window.DispatcherQueue.TryEnqueue(main.StartFromWindowsLogin);
     }

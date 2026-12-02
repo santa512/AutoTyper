@@ -175,7 +175,7 @@ public sealed partial class MainWindow
         {
             var window=Microsoft.UI.Windowing.AppWindow.GetFromWindowId(Microsoft.UI.Win32Interop.GetWindowIdFromWindow(_windowHandle));
             double scale=Math.Max(96u,GetDpiForWindow(_windowHandle))/96d;
-            int minimum=(int)Math.Ceiling((open?1200:940)*scale);
+            int minimum=(int)Math.Ceiling((open?1060:800)*scale);
             int width=Math.Max(minimum,window.Size.Width+(int)Math.Round((open?260:-260)*scale));
             window.Resize(new Windows.Graphics.SizeInt32(width,window.Size.Height));
         }
