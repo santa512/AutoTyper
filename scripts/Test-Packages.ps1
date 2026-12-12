@@ -17,8 +17,6 @@ foreach ($name in @('AutoTyper','AutoTyperCompact')) {
         if ($reader.ReadUInt32() -ne 0x4550 -or $reader.ReadUInt16() -ne $machine) { throw "Wrong architecture: $exe" }
     } finally { $reader.Dispose() }
     if ($name -eq 'AutoTyper') {
-        $probe = Start-Process -FilePath $exe -ArgumentList '--audio-self-test' -Wait -PassThru -WindowStyle Hidden
-        if ($probe.ExitCode -ne 0) { throw 'Packaged local audio processor self-test failed.' }
         $probe = Start-Process -FilePath $exe -ArgumentList '--caption-self-test' -Wait -PassThru -WindowStyle Hidden
         if ($probe.ExitCode -ne 0) { throw 'Packaged local caption engine self-test failed.' }
     }

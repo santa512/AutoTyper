@@ -6,7 +6,6 @@ internal static class NativeKeyboard
 {
     private const uint KeyUp = 0x0002;
     private const uint Unicode = 0x0004;
-    private const uint ExtendedKey = 0x0001;
 
     internal static void SendCharacter(char character)
     {
@@ -26,9 +25,8 @@ internal static class NativeKeyboard
 
     internal static void SendKey(ushort virtualKey)
     {
-        uint flags = virtualKey is 0x25 or 0x27 ? ExtendedKey : 0;
         uint scan = MapVirtualKeyEx(virtualKey, 0, TargetLayout());
-        SendPair(0, (ushort)scan, flags | 0x0008);
+        SendPair(0, (ushort)scan, 0x0008);
     }
 
     private static IntPtr TargetLayout()

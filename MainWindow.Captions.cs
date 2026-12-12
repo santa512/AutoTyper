@@ -9,8 +9,7 @@ public sealed partial class MainWindow
     {
         if(_isClosing) return;
         if(_captionWindow is not null) { _captionWindow.Activate();return; }
-        var microphone=AudioMicrophone.SelectedItem as AudioDeviceChoice;
-        var window=new CaptionWindow(AppSurface.RequestedTheme,microphone?.Id??"",microphone?.Name??"the default microphone",
+        var window=new CaptionWindow(AppSurface.RequestedTheme,
             ()=>_translationSettings,TranslateCaptionsAsync,()=>_summarySettings.IsConfigured,RequestSummaryAsync);
         _captionWindow=window;
         window.ApplyCaptureProtection(_hideFromScreenCapture);

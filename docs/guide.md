@@ -1,18 +1,18 @@
 # Auto Typer — Detailed guide
 
-**Version 0.2.2** · Windows desktop · x64
+**Version 0.3.7** · Windows desktop · x64
 
 Type into other apps with a natural rhythm, capture screenshots, scan QR codes, extract English text offline, and share screenshot links. Global shortcuts and optional tray mode keep the tools within reach.
 
-**[Download Auto Typer](https://santa512.github.io/AutoTyper/#downloads)** · **[v0.2.2 release](https://github.com/santa512/AutoTyper/releases/tag/v0.2.2)** · **[Changelog](../CHANGELOG.md)**
+**[Download Auto Typer](https://santa512.github.io/AutoTyper/#downloads)** · **[Latest release](https://github.com/santa512/AutoTyper/releases/latest)** · **[Changelog](../CHANGELOG.md)**
 
 ## Choose your download
 
-Both editions are version 0.2.2 for Windows x64 and ARM64. The recommended download includes the screen tools and tray features. Compact keeps the smaller typing-focused interface.
+The main x64 app is v0.3.7. Compact and ARM64 remain on v0.2.2. The recommended download includes the screen tools and tray features. Compact keeps the smaller typing-focused interface.
 
 | Edition | Download | Size | Included |
 | --- | --- | --- | --- |
-| **Auto Typer — recommended** | [AutoTyper.exe](https://github.com/santa512/AutoTyper/releases/download/v0.2.2/AutoTyper.exe) · [SHA-256](https://github.com/santa512/AutoTyper/releases/download/v0.2.2/AutoTyper.exe.sha256) | About 114.1 MB | Typing, clipboard paste, QR scanning, English OCR, screenshot save/copy, R2 sharing and history, clipboard translation, six global hotkeys, encrypted settings backups, single-instance behavior and tray mode. |
+| **Auto Typer — recommended** | [AutoTyper.exe](https://github.com/santa512/AutoTyper/releases/latest/download/AutoTyper.exe) · [SHA-256](https://github.com/santa512/AutoTyper/releases/latest/download/AutoTyper.exe.sha256) | See release | Typing, clipboard paste, QR scanning, English OCR, screenshot save/copy, R2 sharing and history, clipboard translation, six global hotkeys, encrypted settings backups, single-instance behavior and tray mode. |
 | **Auto Typer Compact** | [AutoTyperCompact.exe](https://github.com/santa512/AutoTyper/releases/download/v0.2.2/AutoTyperCompact.exe) · [SHA-256](https://github.com/santa512/AutoTyper/releases/download/v0.2.2/AutoTyperCompact.exe.sha256) | Under 1 MB | A lighter typing app with clipboard paste, natural rhythm, corrections, highlighting, a global typing hotkey and pin on top. No screen tools, OCR, sharing or tray menu. |
 
 The guide below describes the recommended app; see the [Compact guide](../native/README.md) for its usage and build instructions. Run one edition at a time to avoid conflicts between their typing shortcuts. Single-instance behavior applies to copies of the recommended app; Compact remains a separate application.
@@ -25,7 +25,7 @@ The guide below describes the recommended app; see the [Compact guide](../native
 
 Only your chosen EXE is needed; the checksum is optional verification. Do not download the source ZIP to run the app. The main download is about 114.1 MB because it bundles its runtimes and offline OCR. Compact is under 1 MB and uses Windows system components directly.
 
-**Upgrading:** choose **Exit** in the old tray menu before starting v0.2.2. Closing a tray-enabled window only hides it. Existing compatible settings and local sharing history are retained. These executables are unsigned, so Windows may show an unknown-publisher or reputation prompt.
+**Upgrading:** choose **Exit** in the old tray menu before starting the new version. Closing a tray-enabled window only hides it. Existing compatible settings and local sharing history are retained. These executables are unsigned, so Windows may show an unknown-publisher or reputation prompt.
 
 ### Requirements
 
@@ -55,7 +55,7 @@ Compare the result with the hash in the accompanying checksum file.
 
 The input text stays read-only during a run. The current character is highlighted even while the destination app has focus; during corrections, the highlight returns to the character being fixed. A thin, full-width progress line sits below the input, with the character count and status above it. Hover over status for activity details.
 
-**Stop** ends the run. **Reset progress** clears progress without deleting your text. **Pin on top** keeps the window visible above other apps. The Start/Pause and Stop controls remain in the bottom-right corner.
+**Stop** ends the run. **Pause** and **Resume** keep your place. The pin icon keeps the window above other apps.
 
 ## Clipboard translation
 
@@ -113,7 +113,7 @@ After a successful save or copy, Auto Typer sends a **Windows notification** wit
 
 The app normalizes dark and low-contrast regions and enlarges small text before recognition. Low-contrast input or uncertain character scores show a review hint. Tiny punctuation, blur, unusual fonts, and complicated layouts can still cause mistakes—even when the model's confidence is high. Review important text before typing it into another app. Recognition is currently configured for English only; the Compact edition is unchanged.
 
-OCR model sources, versions, checksums, and license notices are included under `Assets/OCR/`. Small notification previews are the only screenshot images cached to disk; OCR processes its selected region in memory. The v0.2.2 main download bundles the inference engine and models, so it is larger than v0.1. No model downloads are needed at runtime.
+OCR model sources, versions, checksums, and license notices are included under `Assets/OCR/`. Small notification previews are the only screenshot images cached to disk; OCR processes its selected region in memory. The main download bundles the inference engine and models, so it is larger than v0.1. No model downloads are needed at runtime.
 
 ### Share screenshots to R2
 
@@ -140,8 +140,8 @@ Run `dotnet run --project tests/Ocr.Tests` on Windows x64 with .NET 10. The eigh
 | Control | Default | Behavior |
 | --- | --- | --- |
 | Pace | 1.0× | 0.5× to 2.0×; scales delays between simulated keys. |
-| Rhythm | 50% | 0% to 100%; adds short speed variations and occasional pauses. |
-| Mistake chance | 1% | 0% to 12%; applies to letters, with adjacent QWERTY-key substitutions where available. |
+| Rhythm | 50% | Higher values increase speed variation and pauses after sentences and line breaks. Choose 0% for steady keystrokes. |
+| Mistake chance | 1% | 0% to 12% for A–Z. Typos favor word endings. Auto Typer pauses, then backspaces and retypes one to three letters. |
 | Ready delay | 3 seconds | 0 to 10 seconds to focus the destination. |
 | Auto type hotkey | Ctrl+Shift+Space | Starts, pauses, or resumes the run. |
 | Screenshot hotkey | Ctrl+Shift+S | Selects a screen region to save or copy. |
@@ -158,8 +158,8 @@ Typing settings and all six shortcuts persist between launches. Existing saved d
 ## How external typing behaves
 
 - Output always goes to the destination app; there is no separate preview mode.
-- A target foreground window is captured after the ready delay. If another window is foreground before the next simulated key, the run stops.
-- Key-down and key-up pairs are sent through Windows `SendInput`. Text uses Unicode input; Enter, Tab, Backspace, and correction arrows use their corresponding keys.
+- A target foreground window is captured after the ready delay. If another window is foreground before the next simulated key, typing waits until you return to the original window.
+- Key-down and key-up pairs are sent through Windows `SendInput`. Text uses the active keyboard layout with Unicode fallback. Enter, Tab and Backspace use their corresponding keys.
 - Held modifier keys suspend output so the start/pause hotkey does not turn simulated text into shortcuts.
 - Enter and Tab retain the destination application's behavior, which can include submitting text or moving focus.
 - Keep the destination caret and selection unchanged while typing. Automatic indentation, autocorrection, rich-text formatting, and changes of focus inside the same window can affect the result. A plain text editor is the most predictable destination.
@@ -231,12 +231,11 @@ Build outputs, downloaded tooling, and local editor settings are excluded from G
 
 ## Publish a new version
 
-1. Update the version in `AutoTyper.csproj` and the visible badge in `MainWindow.xaml`.
-2. Update this README, the download page, and `CHANGELOG.md`.
-3. Add `release-notes/vX.Y.md`.
-4. Push a matching `vX.Y` tag. The release workflow builds both editions, runs the main-edition regression checks and compact engine tests, generates checksums, and publishes all four files together. A manual workflow run can publish only `compact` or `winui` while retaining the other edition's assets.
+1. Set the version in `AutoTyper.csproj`. The home badge reads the built version automatically.
+2. Update the README, download page and changelog, and add the matching release notes under `release-notes/`.
+3. Merge the version bump into `main` or push the matching version tag. The release workflow builds and tests the x64 EXE and MSI, verifies the checksums and publishes the four files. A version already tagged is skipped on merge.
 
-The Pages workflow deploys `docs/` when it changes on `main`. Configure **Settings → Pages → Source → GitHub Actions** for the repository.
+The Pages workflow deploys `docs/` from `main` once the release is available.
 
 ## Feedback
 
@@ -244,10 +243,10 @@ The Pages workflow deploys `docs/` when it changes on `main`. Configure **Settin
 
 See [CHANGELOG.md](../CHANGELOG.md) for version history.
 
+## Build x64 release packages
 
-## Build all release packages
+Install WiX with `dotnet tool install --tool-path .tools/wix wix --version 6.0.2`, then run `./scripts/Build-Release.ps1 -Architecture x64` from PowerShell. The EXE, MSI and checksums are written to `dist/release-x64`.
 
-Install WiX with `dotnet tool install --tool-path .tools/wix wix --version 6.0.2`, then run `./scripts/Build-Release.ps1 -Architecture x64` or `-Architecture arm64` from PowerShell on a matching Windows build host with .NET 10 and Visual Studio C++ tools. The scripts produce portable EXEs, per-user MSI installers and checksums under `dist/release-<architecture>`. CI uses native runners to test each architecture, including OCR and install/uninstall.
-### Automatic focus pause (v0.3.2)
+### Automatic focus pause
 
-Typing pauses when the original input loses focus, including when you return to Auto Typer. It resumes at the same progress when that input regains focus. Manual pause still needs Resume. The input must expose Windows accessibility information. Keep its caret and contents unchanged while paused; a replaced or closed input needs a new run.
+Typing pauses when you leave the original application window and resumes when you return. Switching fields inside that window does not pause typing. Manual pause still needs Resume. Keep the caret and contents unchanged while paused.

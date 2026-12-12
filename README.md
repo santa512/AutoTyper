@@ -1,18 +1,18 @@
 # Auto Typer
 
-**v0.3.6 · Windows 10/11 · x64 · Portable & Setup**
+**v0.3.7 · Windows 10/11 · x64 · Portable & Setup**
 
 Type text into any app, capture screenshots, scan QR codes, extract English text offline, and translate clipboard text.
 
-**[Download page](https://santa512.github.io/AutoTyper/#downloads)** · [Release notes](https://github.com/santa512/AutoTyper/releases/tag/v0.3.6) · [Full guide](docs/guide.md)
+**[Download page](https://santa512.github.io/AutoTyper/#downloads)** · [Release notes](https://github.com/santa512/AutoTyper/releases/tag/v0.3.7) · [Full guide](docs/guide.md)
 
-**v0.3.6:** improved keyboard events for remote-desktop use, application-window focus tracking and simpler Start/Stop and Pause/Resume controls. Includes accurate offline Whisper captions, Fast mode, local [voice preview](docs/audio-preview.md), [live captions](docs/live-captions.md), [Groq summaries](docs/ai-summary.md), and [General settings](docs/general-settings.md). ARM64 and Compact remain on v0.2.2.
+Typing now varies in short bursts, pauses after line breaks and takes longer to correct mistakes. See the [typing settings](docs/guide.md), [live captions](docs/live-captions.md), [Groq summaries](docs/ai-summary.md) and [general settings](docs/general-settings.md). ARM64 and Compact remain on v0.2.2.
 
 ## Download
 
 | Version | CPU | Portable | Setup |
 | --- | --- | --- | --- |
-| **Auto Typer v0.3.6** | x64 | [EXE](https://github.com/santa512/AutoTyper/releases/download/v0.3.6/AutoTyper.exe) · [SHA-256](https://github.com/santa512/AutoTyper/releases/download/v0.3.6/AutoTyper.exe.sha256) | [MSI](https://github.com/santa512/AutoTyper/releases/download/v0.3.6/AutoTyper-Setup-x64.msi) · [SHA-256](https://github.com/santa512/AutoTyper/releases/download/v0.3.6/AutoTyper-Setup-x64.msi.sha256) |
+| **Auto Typer v0.3.7** | x64 | [EXE](https://github.com/santa512/AutoTyper/releases/download/v0.3.7/AutoTyper.exe) · [SHA-256](https://github.com/santa512/AutoTyper/releases/download/v0.3.7/AutoTyper.exe.sha256) | [MSI](https://github.com/santa512/AutoTyper/releases/download/v0.3.7/AutoTyper-Setup-x64.msi) · [SHA-256](https://github.com/santa512/AutoTyper/releases/download/v0.3.7/AutoTyper-Setup-x64.msi.sha256) |
 | **Auto Typer v0.2.2** | ARM64 | [EXE](https://github.com/santa512/AutoTyper/releases/download/v0.2.2/AutoTyper-arm64.exe) · [SHA-256](https://github.com/santa512/AutoTyper/releases/download/v0.2.2/AutoTyper-arm64.exe.sha256) | [MSI](https://github.com/santa512/AutoTyper/releases/download/v0.2.2/AutoTyper-Setup-arm64.msi) · [SHA-256](https://github.com/santa512/AutoTyper/releases/download/v0.2.2/AutoTyper-Setup-arm64.msi.sha256) |
 | **Compact v0.2.2** | x64 | [EXE](https://github.com/santa512/AutoTyper/releases/download/v0.2.2/AutoTyperCompact.exe) · [SHA-256](https://github.com/santa512/AutoTyper/releases/download/v0.2.2/AutoTyperCompact.exe.sha256) | [MSI](https://github.com/santa512/AutoTyper/releases/download/v0.2.2/AutoTyperCompact-Setup-x64.msi) · [SHA-256](https://github.com/santa512/AutoTyper/releases/download/v0.2.2/AutoTyperCompact-Setup-x64.msi.sha256) |
 | **Compact v0.2.2** | ARM64 | [EXE](https://github.com/santa512/AutoTyper/releases/download/v0.2.2/AutoTyperCompact-arm64.exe) · [SHA-256](https://github.com/santa512/AutoTyper/releases/download/v0.2.2/AutoTyperCompact-arm64.exe.sha256) | [MSI](https://github.com/santa512/AutoTyper/releases/download/v0.2.2/AutoTyperCompact-Setup-arm64.msi) · [SHA-256](https://github.com/santa512/AutoTyper/releases/download/v0.2.2/AutoTyperCompact-Setup-arm64.msi.sha256) |
@@ -37,7 +37,7 @@ The input highlights your current character. Typing pauses when you leave the se
 - **Clipboard translation:** Microsoft Translator shows the original and translation together, with English as the default target language.
 - **Run on startup:** enable it in **Settings → General**; off by default. With tray mode enabled, sign-in starts the app in the tray.
 - **Global hotkeys and tray mode:** use tools from other apps; the translation hotkey brings Auto Typer forward. Change shortcuts in **Settings → Hotkeys**.
-- **Audio and captions:** local headphone voice preview and accurate, punctuated English system-audio captions (offline Whisper, with a lighter Fast mode), with optional labeled microphone input.
+- **Live captions** provide punctuated English captions for system audio (offline Whisper, with a lighter Fast mode), with optional labeled microphone input.
 - **AI summaries:** expandable Groq panels preserve your input and captions; primary and backup keys are supported.
 - **General settings:** theme, startup, tray click actions and encrypted backups.
 - **Capture privacy:** hide the main window and captions from supported capture tools in General settings.
