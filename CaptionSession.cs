@@ -12,9 +12,9 @@ internal sealed class CaptionSession : IAsyncDisposable
     private int _disposed;
     internal event Action<string,string,bool>? Text;
     internal event Action<Exception>? Failed;
-    internal CaptionSession(string modelPath,bool includeMicrophone,string microphoneId)
-        :this(CaptionEngine.Fast,modelPath,includeMicrophone,microphoneId) { }
-    internal CaptionSession(CaptionEngine engine,string modelPath,bool includeMicrophone,string microphoneId)
+    internal CaptionSession(string modelPath,bool includeMicrophone)
+        :this(CaptionEngine.Fast,modelPath,includeMicrophone) { }
+    internal CaptionSession(CaptionEngine engine,string modelPath,bool includeMicrophone)
     {
         Func<Action<string,bool>,Action<Exception>,ICaptionRecognizer> recognizer;
         if(engine==CaptionEngine.Accurate)
@@ -37,8 +37,7 @@ internal sealed class CaptionSession : IAsyncDisposable
             using var devices=new MMDeviceEnumerator();
             _tracks.Add(new CaptionTrack(recognizer,devices.GetDefaultAudioEndpoint(DataFlow.Render,Role.Multimedia),"System",true));
             if(includeMicrophone)
-                _tracks.Add(new CaptionTrack(recognizer,string.IsNullOrEmpty(microphoneId)
-                    ?devices.GetDefaultAudioEndpoint(DataFlow.Capture,Role.Communications):devices.GetDevice(microphoneId),"Mic",false));
+                _tracks.Add(new CaptionTrack(recognizer,devices.GetDefaultAudioEndpoint(DataFlow.Capture,Role.Communications),"Mic",false));
             foreach(var track in _tracks)
             {
                 track.Text+=(source,text,final)=>Text?.Invoke(source,text,final);

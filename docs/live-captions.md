@@ -11,9 +11,9 @@ The mode picker in the caption toolbar chooses the local speech engine. Both run
 
 Each model's pinned SHA-256 is verified before use, and models are stored in `%LOCALAPPDATA%\AutoTyper\Speech`. Later starts work offline. Switching mode restarts capture and keeps pending captions.
 
-System audio is the default source. **Include mic** also captures the microphone selected in the Audio panel (or the default microphone if none is selected). Captions identify each source as **[System]** or **[Mic]**. These labels identify the audio input, not individual people speaking within the same input. Listening to your own microphone through the system output can cause the same speech to appear under both sources.
+System audio is the default source. **Include mic** also captures the default Windows communications microphone. When enabled, captions identify each source as **[System]** or **[Mic]**. These labels identify the audio input, not individual people speaking within the same input. Listening to your own microphone through the system output can cause the same speech to appear under both sources.
 
-The compact toolbar contains the target language, caption mode, Include mic, translate icon and pin. The overlay is pinned above other windows initially. Close it to stop capture and clear its temporary transcript. Changing Include mic restarts capture with the selected sources while keeping pending captions. A retry icon appears if capture fails. Loading progress and errors appear only while relevant; normal operation has no heading or descriptive footer. Caption capture operates independently of the voice preview.
+The compact toolbar contains the target language, caption mode, Include mic, translate icon and pin. The overlay is pinned above other windows initially. Close it to stop capture and clear its temporary transcript. Changing Include mic restarts capture with the selected sources while keeping pending captions. A retry icon appears if capture fails. Loading progress and errors appear only while relevant; normal operation has no heading or descriptive footer.
 
 ## Translate only new captions
 

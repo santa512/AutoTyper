@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.7
+
+- Vary typing speed in short bursts and pause after sentences, line breaks and paragraphs.
+- Favor word-ending typos and correct them with a pause, Backspace and a short retype. Most corrections replace just the last letter.
+- Remove the voice processor, headphone preview and audio sidebar. Live captions still offer optional microphone input.
+
 ## 0.3.6
 
 - Report unresponsive-instance startup failures instead of exiting silently; save managed startup diagnostics locally.

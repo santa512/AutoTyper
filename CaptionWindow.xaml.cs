@@ -20,7 +20,6 @@ public sealed partial class CaptionWindow : Window
     private bool _summarizing;
     private readonly Func<TranslationSettings> _settings;
     private readonly Func<string,TranslationSettings,CancellationToken,Task> _translate;
-    private readonly string _microphoneId;
     private readonly CancellationTokenSource _lifetime=new();
     private CancellationTokenSource? _startup;
     private CaptionSession? _session;
@@ -28,15 +27,14 @@ public sealed partial class CaptionWindow : Window
     private CaptionEngine _engine=CaptionEngineChoice.Load();
     private int _displayCharacters;
 
-    internal CaptionWindow(ElementTheme theme,string microphoneId,string microphoneName,
+    internal CaptionWindow(ElementTheme theme,
         Func<TranslationSettings> settings,Func<string,TranslationSettings,CancellationToken,Task> translate,
         Func<bool> summaryConfigured,Func<string,string,CancellationToken,Task<string>> summarize)
     {
         InitializeComponent();
         CaptionSurface.RequestedTheme=theme;
-        _microphoneId=microphoneId;_settings=settings;_translate=translate;
+        _settings=settings;_translate=translate;
         _summaryConfigured=summaryConfigured;_summarize=summarize;
-        ToolTipService.SetToolTip(IncludeMicrophone,$"Also caption {microphoneName}. Source labels identify System / Mic; they do not identify individual people within either source.");
         CaptionLanguage.ItemsSource=TranslationSettings.Languages;
         CaptionLanguage.SelectedItem=settings().TargetLanguage;
         CaptionMode.ItemsSource=CaptionEngineChoice.Labels;
@@ -142,7 +140,7 @@ public sealed partial class CaptionWindow : Window
         {
             await CaptionModel.EnsureAsync(engine,new Progress<string>(message=> { if(_starting) SetStatus(message); }),token);
             SetStatus(engine==CaptionEngine.Accurate?"Loading accurate captions…":"Loading captions…");
-            var session=await Task.Run(()=>new CaptionSession(engine,CaptionModel.PathFor(engine),mic,_microphoneId),token);
+            var session=await Task.Run(()=>new CaptionSession(engine,CaptionModel.PathFor(engine),mic),token);
             if(token.IsCancellationRequested) { await session.DisposeAsync();token.ThrowIfCancellationRequested(); }
             _session=session;
             session.Text+=(source,text,final)=>DispatcherQueue.TryEnqueue(()=>
@@ -242,7 +240,7 @@ public sealed partial class CaptionWindow : Window
     {
         DllNotFoundException or BadImageFormatException=>"The local speech engine is missing. Use the complete latest x64 EXE.",
         UnauthorizedAccessException=>"Audio access was denied. Check Windows audio permissions.",
-        COMException=>"Could not open the audio device. Check the default output and selected microphone, then restart captions.",
+        COMException=>"Could not open the audio device. Check the default output and default communications microphone, then restart captions.",
         _=>error.Message
     };
     [DllImport("user32.dll")] private static extern uint GetDpiForWindow(IntPtr window);

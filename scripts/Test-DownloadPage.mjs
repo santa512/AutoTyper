@@ -28,7 +28,7 @@ for (const asset of assets) {
   assert(readme.includes(`/releases/download/${expected}/${asset}`), `README links to ${asset}`);
 }
 assert(html.includes(`VERSION ${version}`) && html.includes(`Download ${tag}`), 'Visible page version and title are current');
-assert(/Groq/.test(html) && /live captions/i.test(html) && /voice preview/i.test(html), 'Current features are documented');
+assert(/Groq/.test(html) && /live captions/i.test(html) && /typo corrections/i.test(html) && !/voice preview/i.test(html), 'Current features are documented');
 assert(!/\bWinUI\b|\bWin32\b/i.test(html), 'Public page uses edition names');
 assert(html.indexOf('/AutoTyper.exe"') < html.indexOf('/AutoTyperCompact.exe"'), 'Main app is the default download');
 assert(/14 days/.test(html) && /tray/i.test(html) && /English/.test(html), 'Current features are documented');

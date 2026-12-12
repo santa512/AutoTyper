@@ -4,8 +4,7 @@
     <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
     <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
     <RootNamespace>AutoTyper</RootNamespace>
-    <Version>0.3.6</Version>
-    <InformationalVersion>0.3.6</InformationalVersion>
+    <Version>0.3.7</Version>
     <Product>Auto Typer</Product>
     <Description>Automatic typing with natural rhythm and global keyboard output.</Description>
     <ApplicationManifest>app.manifest</ApplicationManifest>
@@ -24,7 +23,6 @@
   <ItemGroup>
     <Content Include="Assets\AutoTyper.svg" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="Assets\AutoTyper.ico" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="audio\native\bin\x64\AutoTyperAudio.dll" Link="AutoTyperAudio.dll" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="Assets\Audio\*.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="Assets\Speech\*.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.7.0" />
@@ -42,8 +40,4 @@
     <Content Include="Assets\OcrRuntime\*.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="Assets\OcrRuntime\*.rtf" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
-  <Target Name="BuildLocalAudio" BeforeTargets="PrepareForBuild" Inputs="@(AudioSource)" Outputs="$(MSBuildProjectDirectory)\audio\native\bin\x64\AutoTyperAudio.dll">
-    <Exec Command="pwsh -NoProfile -File &quot;$(MSBuildProjectDirectory)\scripts\Build-Audio.ps1&quot;" />
-  </Target>
-  <ItemGroup><AudioSource Include="audio\native\**\*.cpp;audio\native\vendor\**\*.h;scripts\Build-Audio.ps1" /></ItemGroup>
 </Project>

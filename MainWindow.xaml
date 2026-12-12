@@ -6,33 +6,7 @@
     <Grid>
     <Border x:Name="AppSurface" Padding="24" Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
         <Grid>
-        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-        <Border x:Name="AudioPanel" Visibility="Collapsed" Grid.Column="1" Width="240" Margin="20,0,0,0" Padding="16" CornerRadius="12" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
-            <Grid RowSpacing="12">
-                <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-                <Grid><TextBlock Text="Audio" FontSize="22" FontWeight="SemiBold" /><Button x:Name="AudioRefreshButton" HorizontalAlignment="Right" Width="30" Height="30" MinWidth="30" Padding="0" Click="AudioRefresh_Click" ToolTipService.ToolTip="Refresh audio devices" AutomationProperties.Name="Refresh audio devices"><FontIcon Glyph="&#xE72C;" FontSize="14" /></Button></Grid>
-            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                <StackPanel Spacing="8">
-                    <ComboBox x:Name="AudioMicrophone" Header="Microphone" HorizontalAlignment="Stretch" SelectionChanged="AudioDevice_SelectionChanged" AutomationProperties.Name="Microphone for voice preview" />
-                    <ComboBox x:Name="AudioHeadphones" Header="Headphones" HorizontalAlignment="Stretch" SelectionChanged="AudioDevice_SelectionChanged" AutomationProperties.Name="Headphones for voice preview" />
-                    <StackPanel Spacing="2"><Grid><TextBlock Text="Depth" /><TextBlock x:Name="AudioDepthValue" HorizontalAlignment="Right" /></Grid><Slider x:Name="AudioDepthSlider" Minimum="0" Maximum="3" Value="1" StepFrequency="0.1" ValueChanged="AudioOption_Changed" AutomationProperties.Name="Voice depth in semitones" /></StackPanel>
-                    <StackPanel Spacing="2"><Grid><TextBlock Text="Body" /><TextBlock x:Name="AudioBodyValue" HorizontalAlignment="Right" /></Grid><Slider x:Name="AudioBodySlider" Minimum="0" Maximum="100" Value="45" StepFrequency="1" ValueChanged="AudioOption_Changed" AutomationProperties.Name="Voice body" /></StackPanel>
-                    <StackPanel Spacing="2"><Grid><TextBlock Text="Preview volume" /><TextBlock x:Name="AudioVolumeValue" HorizontalAlignment="Right" /></Grid><Slider x:Name="AudioVolumeSlider" Minimum="0" Maximum="100" Value="35" StepFrequency="1" ValueChanged="AudioOption_Changed" AutomationProperties.Name="Headphone preview volume" /></StackPanel>
-                    <ToggleSwitch x:Name="AudioOriginalToggle" Header="Compare" OffContent="Thicker voice" OnContent="Original voice" Toggled="AudioOriginal_Toggled" />
-                </StackPanel>
-            </ScrollViewer>
-                <StackPanel Grid.Row="2" Spacing="8">
-                    <Grid ColumnSpacing="8"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions><TextBlock Text="Mic" FontSize="11" VerticalAlignment="Center" /><ProgressBar x:Name="AudioInputMeter" Grid.Column="1" Height="3" Minimum="0" Maximum="100" AutomationProperties.Name="Microphone level" /></Grid>
-                    <Grid ColumnSpacing="8"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions><TextBlock Text="Out" FontSize="11" VerticalAlignment="Center" /><ProgressBar x:Name="AudioOutputMeter" Grid.Column="1" Height="3" Minimum="0" Maximum="100" AutomationProperties.Name="Preview output level" /></Grid>
-                    <Button x:Name="AudioStartButton" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Click="AudioStart_Click" IsEnabled="False" Style="{StaticResource AccentButtonStyle}" AutomationProperties.Name="Start preview">
-                        <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon x:Name="AudioStartIcon" Glyph="&#xE768;" FontSize="14" /><TextBlock x:Name="AudioStartLabel" Text="Start preview" /></StackPanel>
-                    </Button>
-                    <TextBlock x:Name="AudioStatus" Text="Checking audio devices…" FontSize="12" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
-                    <TextBlock x:Name="AudioLatency" Visibility="Collapsed" FontSize="11" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                </StackPanel>
-            </Grid>
-        </Border>
-        <Grid x:Name="MainContent" Grid.Column="0">
+        <Grid x:Name="MainContent">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
@@ -68,7 +42,6 @@
             <Button x:Name="SharingSettingsButton" Click="SharingSettings_Click" Width="36" Height="36" MinWidth="36" Padding="0" AutomationProperties.Name="Settings" ToolTipService.ToolTip="Settings">
                 <FontIcon Glyph="&#xE713;" FontSize="17" />
             </Button>
-            <ToggleButton x:Name="AudioPanelButton" IsChecked="False" Click="AudioPanel_Click" Width="36" Height="36" MinWidth="36" Padding="0" AutomationProperties.Name="Show audio panel" ToolTipService.ToolTip="Show or hide audio panel"><FontIcon Glyph="&#xE700;" FontSize="17" /></ToggleButton>
             </StackPanel>
         </Grid>
 
@@ -259,7 +232,7 @@
             </StackPanel>
         </Grid>
         </Grid>
-        <ContentControl x:Name="SharingPanel" Grid.Column="0" Visibility="Collapsed" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+        <ContentControl x:Name="SharingPanel" Visibility="Collapsed" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
         <Grid RowSpacing="20" ColumnSpacing="24">
             <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
             <Grid.ColumnDefinitions><ColumnDefinition Width="168" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
@@ -332,7 +305,7 @@
                             <TextBlock x:Name="RhythmValueText" HorizontalAlignment="Right" />
                         </Grid>
                         <Slider
-                            x:Name="RhythmSlider"
+                            x:Name="RhythmSlider" ToolTipService.ToolTip="Vary speed within phrases and pause after sentences and line breaks. Set to 0% for steady typing."
                             Minimum="0"
                             Maximum="1"
                             Value="0.5"

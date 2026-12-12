@@ -89,7 +89,7 @@ else if(args.Length>=2)
 if(args.Length==3&&args[2]=="--loopback")
 {
     var lines=new List<string>();Exception? failed=null;
-    await using var session=new CaptionSession(args[0],false,"");
+    await using var session=new CaptionSession(args[0],false);
     session.Text+=(source,text,final)=> { if(final&&!string.IsNullOrWhiteSpace(text)) lock(lines) lines.Add($"[{source}] {text}"); };
     session.Failed+=error=>failed=error;
     using var input=new WaveFileReader(args[1]);

@@ -40,16 +40,12 @@ public sealed partial class MainWindow : Window
     private static readonly UIntPtr HotkeySubclassId = new(0x5450u);
 
     private readonly Random _random = new();
-    private readonly List<PendingCorrection> _corrections = new();
     private readonly SubclassProc _windowSubclassProc;
     private CancellationTokenSource? _cancellation;
     private TaskCompletionSource<bool>? _resumeSignal;
-    private int _rhythmGroupCharactersRemaining;
-    private double _rhythmGroupScale = 1;
     private IntPtr _windowHandle;
     private string _source = string.Empty;
     private int _sourceIndex;
-    private int _caret;
     private bool _isRunning;
     private bool _isPaused;
     private bool _isCountingDown;
@@ -60,7 +56,6 @@ public sealed partial class MainWindow : Window
     private Dictionary<string, HotkeyGesture> _draftHotkeys = new TypingSettings().GetHotkeys();
     private TextBox? _recordingInput;
     private string _recordingAction = "Typing";
-    private int _typedLength;
     private bool _hasProgress;
     private int[] _sourceTextOffsets = Array.Empty<int>();
     private IntPtr _targetWindow;
@@ -899,7 +894,6 @@ public sealed partial class MainWindow : Window
         SummarySettings? initialSummary = null, Func<string,string,CancellationToken,Task<string>>? summaryRequest = null)
     {
         _persistPreferences = registerHotkeys;
-        _audioPersistSettings = registerHotkeys;
         _windowSubclassProc = WindowSubclassProc;
         InitializeComponent();
         VersionBadge.Text = "v" + (typeof(MainWindow).Assembly.GetCustomAttributes(typeof(System.Reflection.AssemblyInformationalVersionAttribute), false)
@@ -911,7 +905,6 @@ public sealed partial class MainWindow : Window
         MainSummaryPanel.Collapsed += (_, _) => MainSummaryPanel.Width = 160;
         InitializeGeneralSettings();
         SettingsScroller.SizeChanged += (_, _) => UpdateSettingsEndPadding();
-        InitializeAudioPanel();
         _translationSettings = registerHotkeys ? TranslationSettingsStore.Load() : new();
         TranslationLanguage.ItemsSource = TranslationSettings.Languages;
         TranslationLanguage.SelectedItem = _translationSettings.TargetLanguage;
@@ -1127,11 +1120,7 @@ public sealed partial class MainWindow : Window
         }
 
         BuildSourceTextOffsets();
-        _typedLength = 0;
-        _corrections.Clear();
         _sourceIndex = 0;
-        _caret = 0;
-        _rhythmGroupCharactersRemaining = 0;
         _hasProgress = true;
         SourceBox.IsReadOnly = true;
         ClipboardButton.IsEnabled = false;
@@ -1220,11 +1209,8 @@ public sealed partial class MainWindow : Window
             return;
         }
 
-        _typedLength = 0;
         _hasProgress = false;
-        _corrections.Clear();
         _sourceIndex = 0;
-        _caret = 0;
         SourceBox.SelectionLength = 0;
         ActivityText.Text = string.Empty;
         StatusText.Text = "Ready";
@@ -1242,38 +1228,30 @@ public sealed partial class MainWindow : Window
             throw new InvalidOperationException("Focus another app during the ready delay, then start again.");
         }
 
-        while (_sourceIndex < _source.Length || _corrections.Count > 0)
+        var timing = new TypingRhythm(_random);
+        PendingCorrection? pending = null;
+        while (_sourceIndex < _source.Length || pending is not null)
         {
             await WaitIfPausedAsync(cancellationToken);
-
-            int correctionIndex = _corrections.FindIndex(
-                correction => correction.DueAtSourceIndex <= _sourceIndex);
-            if (correctionIndex >= 0 || _sourceIndex >= _source.Length)
+            if (pending is not null && _sourceIndex >= pending.DueAtSourceIndex)
             {
-                int index = correctionIndex >= 0 ? correctionIndex : 0;
-                PendingCorrection correction = _corrections[index];
-                _corrections.RemoveAt(index);
-                await CorrectMistakeAsync(correction, cancellationToken);
+                await CorrectMistakeAsync(pending, timing, cancellationToken);
+                pending = null;
                 continue;
             }
 
             char next = _source[_sourceIndex];
             UpdateCurrentCharacter(_sourceIndex);
-            await DelayForCharacterAsync(next, cancellationToken);
+            int delay = timing.BeforeCharacter(_source, _sourceIndex, PaceSlider.Value, RhythmSlider.Value);
+            if (delay >= 600) ActivityText.Text = "Taking a moment";
+            await Task.Delay(delay, cancellationToken);
             await WaitIfPausedAsync(cancellationToken);
 
-            if (char.IsLetter(next) && _random.NextDouble() < MistakeSlider.Value)
+            if (pending is null && timing.ShouldMistype(_source, _sourceIndex, MistakeSlider.Value))
             {
                 char typo = GetNearbyLetter(next);
                 await InsertAtCaretAsync(typo, cancellationToken);
-                int typoPosition = _caret - 1;
-                int delayCharacters = _random.NextDouble() < 0.7
-                    ? 1
-                    : _random.Next(4, 10);
-                _corrections.Add(new PendingCorrection(
-                    typoPosition,
-                    next,
-                    _sourceIndex + delayCharacters));
+                pending = new PendingCorrection(_sourceIndex, timing.CorrectionDueAt(_source, _sourceIndex));
                 ActivityText.Text = "A small typo";
             }
             else
@@ -1355,96 +1333,30 @@ public sealed partial class MainWindow : Window
         TypingProgressBar.Value = total == 0 ? 0 : completed * 100d / total;
     }
 
-    private async Task CorrectMistakeAsync(
-        PendingCorrection correction,
-        CancellationToken cancellationToken)
+    private async Task CorrectMistakeAsync(PendingCorrection correction, TypingRhythm timing, CancellationToken cancellationToken)
     {
-        ActivityText.Text = "Noticed a typo";
+        double pace = PaceSlider.Value, rhythm = RhythmSlider.Value;
+        ActivityText.Text = "Checking the last word";
+        await Task.Delay(timing.NoticeTypo(rhythm), cancellationToken);
+        await WaitIfPausedAsync(cancellationToken);
         UpdateCurrentCharacter(correction.Position);
-        await Task.Delay(_random.Next(900, 1801), cancellationToken);
-        await WaitIfPausedAsync(cancellationToken);
-
-        int targetCaret = correction.Position + 1;
-        ActivityText.Text = _caret == targetCaret
-            ? "Fixing the last key"
-            : "Navigating to fix a typo";
-
-        while (_caret > targetCaret)
+        ActivityText.Text = "Fixing a typo";
+        for (int i = _sourceIndex - 1; i >= correction.Position; i--)
         {
-            await DelayForKeyAsync(cancellationToken);
+            await Task.Delay(timing.CorrectionKey(pace, rhythm), cancellationToken);
             await WaitIfPausedAsync(cancellationToken);
-            await SendExternalKeyAsync(0x25, cancellationToken); // Left arrow
-            _caret--;
+            NativeKeyboard.SendKey(0x08); // Backspace
         }
-
-        await Task.Delay(_random.Next(250, 601), cancellationToken);
-        await WaitIfPausedAsync(cancellationToken);
-
-        await DelayForKeyAsync(cancellationToken);
-        await WaitIfPausedAsync(cancellationToken);
-        await SendExternalKeyAsync(0x08, cancellationToken); // Backspace
-        _typedLength--;
-        _caret--;
-        ActivityText.Text = "Backspace";
-
-        await DelayForKeyAsync(cancellationToken);
-        await WaitIfPausedAsync(cancellationToken);
-        await InsertAtCaretAsync(correction.CorrectCharacter, cancellationToken);
+        await Task.Delay(timing.BeforeReplacement(rhythm), cancellationToken);
+        for (int i = correction.Position; i < _sourceIndex; i++)
+        {
+            if (i > correction.Position)
+                await Task.Delay(timing.CorrectionKey(pace, rhythm), cancellationToken);
+            UpdateCurrentCharacter(i);
+            await InsertAtCaretAsync(_source[i], cancellationToken);
+        }
         ActivityText.Text = "Typo corrected";
-
-        while (_caret < _typedLength)
-        {
-            await DelayForKeyAsync(cancellationToken);
-            await WaitIfPausedAsync(cancellationToken);
-            await SendExternalKeyAsync(0x27, cancellationToken); // Right arrow
-            _caret++;
-        }
         UpdateCurrentCharacter(_sourceIndex);
-    }
-
-    private async Task DelayForCharacterAsync(char character, CancellationToken cancellationToken)
-    {
-        int baseDelay = 75;
-        if (char.IsPunctuation(character))
-        {
-            baseDelay += _random.Next(100, 261);
-        }
-        else if (char.IsWhiteSpace(character))
-        {
-            baseDelay += _random.Next(15, 71);
-        }
-
-        await Task.Delay(ScaleDelay(baseDelay), cancellationToken);
-    }
-
-    private async Task DelayForKeyAsync(CancellationToken cancellationToken)
-    {
-        await Task.Delay(ScaleDelay(100), cancellationToken);
-    }
-
-    private int ScaleDelay(int milliseconds)
-    {
-        double rhythm = RhythmSlider.Value;
-        if (_rhythmGroupCharactersRemaining == 0)
-        {
-            _rhythmGroupCharactersRemaining = _random.Next(3, 8);
-            _rhythmGroupScale = 1 + ((_random.NextDouble() * 2) - 1) * 0.35 * rhythm;
-        }
-
-        _rhythmGroupCharactersRemaining--;
-        int jitter = (int)(milliseconds * 0.12 * rhythm);
-        int variedDelay = (int)(milliseconds * _rhythmGroupScale);
-        if (jitter > 0)
-        {
-            variedDelay += _random.Next(-jitter, jitter + 1);
-        }
-
-        if (rhythm > 0 && _random.NextDouble() < rhythm * 0.025)
-        {
-            variedDelay += _random.Next(180, 451);
-        }
-
-        return Math.Clamp((int)(variedDelay / PaceSlider.Value), 15, 1200);
     }
 
     private async Task WaitIfPausedAsync(CancellationToken cancellationToken)
@@ -1488,14 +1400,6 @@ public sealed partial class MainWindow : Window
     {
         await WaitIfPausedAsync(cancellationToken);
         NativeKeyboard.SendCharacter(character);
-        _typedLength++;
-        _caret++;
-    }
-
-    private async Task SendExternalKeyAsync(ushort virtualKey, CancellationToken cancellationToken)
-    {
-        await WaitIfPausedAsync(cancellationToken);
-        NativeKeyboard.SendKey(virtualKey);
     }
 
     private void BuildSourceTextOffsets()
@@ -1897,7 +1801,7 @@ public sealed partial class MainWindow : Window
             IntPtr result = DefSubclassProc(hWnd, message, wParam, lParam);
             var limits = Marshal.PtrToStructure<WindowSizeLimits>(lParam);
             double scale = Math.Max(96u, GetDpiForWindow(hWnd)) / 96d;
-            int minimumWidth = AudioPanel.Visibility == Visibility.Visible ? 1060 : 800;
+            const int minimumWidth = 800;
             limits.MinimumTrack.X = Math.Max(limits.MinimumTrack.X, (int)Math.Ceiling(minimumWidth * scale));
             limits.MinimumTrack.Y = Math.Max(limits.MinimumTrack.Y, (int)Math.Ceiling(600 * scale));
             Marshal.StructureToPtr(limits, lParam, false);
@@ -1944,7 +1848,6 @@ public sealed partial class MainWindow : Window
         _isClosing = true;
         _summaryCancellation?.Cancel();
         _captionWindow?.Close();
-        StopAudioPreview();
         _trayIcon?.Dispose();
         _trayIcon = null;
         _sharingCompletion?.TrySetResult(null);
@@ -1964,10 +1867,7 @@ public sealed partial class MainWindow : Window
         }
     }
 
-    private sealed record PendingCorrection(
-        int Position,
-        char CorrectCharacter,
-        int DueAtSourceIndex);
+    private sealed record PendingCorrection(int Position, int DueAtSourceIndex);
 
     [StructLayout(LayoutKind.Sequential)]
     private struct WindowPoint { public int X, Y; }
