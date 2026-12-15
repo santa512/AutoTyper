@@ -171,7 +171,7 @@ public sealed partial class MainWindow : Window
                     RegionSelectionText.Text = $"Shared (could not copy): {link.AbsoluteUri}";
                     Debug.WriteLine(exception);
                 }
-                await App.ScreenshotNotifications.ShowAsync("Screenshot shared",
+                await App.Notifications.ShowScreenshotAsync("Screenshot shared",
                     copied ? "Public link copied · Saved for 14 days" : $"{link.AbsoluteUri} · Saved for 14 days", capture);
                 return;
             }
@@ -343,6 +343,7 @@ public sealed partial class MainWindow : Window
 
     private async Task<SharingSettings?> ConfigureSharingAsync(bool requireSharing = false, string? initialSection = null)
     {
+        if (_compactMode) SetCompactMode(false);
         _typingBeforeSettings = CaptureTypingSettings();
         _translationBeforeSettings = _translationSettings;
         _summaryBeforeSettings = _summarySettings;
@@ -378,6 +379,7 @@ public sealed partial class MainWindow : Window
         SettingsScroller.UpdateLayout();
         ScrollToSettingsSection(initialSection ?? (requireSharing ? "Cloud" : "General"));
         if (requireSharing) SharingAccount.Focus(FocusState.Programmatic);
+        else if (SettingsPicker.Visibility == Visibility.Visible) SettingsPicker.Focus(FocusState.Programmatic);
         else GeneralSettingsTab.Focus(FocusState.Programmatic);
         try { return await _sharingCompletion.Task; }
         finally
@@ -576,6 +578,7 @@ public sealed partial class MainWindow : Window
             RhythmSlider.Value = typing.Rhythm;
             MistakeSlider.Value = typing.MistakeChance;
             ReadyDelayBox.Value = typing.DelaySeconds;
+            NotifyWhenFinishedCheckBox.IsChecked = typing.NotifyWhenFinished;
             ApplyGeneralDraft(typing);
             _draftHotkeys = typing.GetHotkeys();
             UpdateHotkeyLabels();
@@ -629,6 +632,7 @@ public sealed partial class MainWindow : Window
         {
             Pace = PaceSlider.Value, Rhythm = RhythmSlider.Value, MistakeChance = MistakeSlider.Value,
             MinimizeToTray = MinimizeToTrayToggle.IsOn,
+            NotifyWhenFinished = NotifyWhenFinishedCheckBox.IsChecked == true,
             RunOnStartup = RunOnStartupToggle.IsOn,
             HideFromScreenCapture = useDraft ? HideFromScreenCaptureToggle.IsOn : _hideFromScreenCapture,
             Theme = useDraft ? ThemeSelector.SelectedItem as string ?? "System" : _themeChoice,
@@ -647,6 +651,7 @@ public sealed partial class MainWindow : Window
         RhythmSlider.Value = settings.Rhythm;
         MistakeSlider.Value = settings.MistakeChance;
         ReadyDelayBox.Value = settings.DelaySeconds;
+        NotifyWhenFinishedCheckBox.IsChecked = settings.NotifyWhenFinished;
         _minimizeToTray = settings.MinimizeToTray;
         _hideFromScreenCapture = settings.HideFromScreenCapture;
         ApplyCaptureProtection();
@@ -737,12 +742,12 @@ public sealed partial class MainWindow : Window
 
     private void SetSettingsSectionSelection(string section)
     {
-        TypingSettingsTab.IsChecked = section == "Typing";
-        GeneralSettingsTab.IsChecked = section is "General" or "Backup";
-        CloudSettingsTab.IsChecked = section == "Cloud";
-        HotkeysSettingsTab.IsChecked = section == "Hotkeys";
-        TranslationSettingsTab.IsChecked = section == "Translation";
-        SummarySettingsTab.IsChecked = section == "Summary";
+        if (section == "Backup") section = "General";
+        foreach (var tab in SettingsTabs.Children.OfType<ToggleButton>())
+        {
+            tab.IsChecked = (string)tab.Tag == section;
+            if (tab.IsChecked == true) SettingsPicker.SelectedItem = tab.Content;
+        }
     }
 
     private void SettingsScroller_ViewChanged(object sender, ScrollViewerViewChangedEventArgs e)
@@ -858,8 +863,8 @@ public sealed partial class MainWindow : Window
             RegionSelectionText.Text = $"Screenshot saved: {file.Path}";
         }
         StatusText.Text = copyResult ? "Image copied" : "Image saved";
-        bool notified = await App.ScreenshotNotifications.ShowAsync(title, detail, capture);
-        if (!_isClosing && !notified) RegionSelectionText.Text += " · " + App.ScreenshotNotifications.UnavailableReason;
+        bool notified = await App.Notifications.ShowScreenshotAsync(title, detail, capture);
+        if (!_isClosing && !notified) RegionSelectionText.Text += " · " + App.Notifications.UnavailableReason;
     }
 
     private bool ApplyToolResult(string tool, string? text, DataPackage clipboardResult, bool copyResult)
@@ -901,8 +906,7 @@ public sealed partial class MainWindow : Window
             ?? typeof(MainWindow).Assembly.GetName().Version?.ToString(3) ?? "unknown");
         _summaryRequestOverride = summaryRequest;
         _summarySettings = initialSummary ?? (registerHotkeys ? SummarySettingsStore.Load() : new());
-        MainSummaryPanel.Expanding += (_, _) => MainSummaryPanel.Width = 300;
-        MainSummaryPanel.Collapsed += (_, _) => MainSummaryPanel.Width = 160;
+        InitializeResponsiveLayout();
         InitializeGeneralSettings();
         SettingsScroller.SizeChanged += (_, _) => UpdateSettingsEndPadding();
         _translationSettings = registerHotkeys ? TranslationSettingsStore.Load() : new();
@@ -1188,8 +1192,11 @@ public sealed partial class MainWindow : Window
     {
         if (AppWindow.Presenter is Microsoft.UI.Windowing.OverlappedPresenter presenter)
         {
-            presenter.IsAlwaysOnTop = PinButton.IsChecked == true;
-            ToolTipService.SetToolTip(PinButton, presenter.IsAlwaysOnTop ? "Unpin window" : "Keep window on top");
+            presenter.IsAlwaysOnTop = ((ToggleButton)sender).IsChecked == true;
+            PinButton.IsChecked = CompactPinButton.IsChecked = presenter.IsAlwaysOnTop;
+            string tip = presenter.IsAlwaysOnTop ? "Unpin window" : "Keep window on top";
+            ToolTipService.SetToolTip(PinButton, tip);
+            ToolTipService.SetToolTip(CompactPinButton, tip);
         }
     }
 
@@ -1267,6 +1274,17 @@ public sealed partial class MainWindow : Window
 
         StatusText.Text = "Complete";
         ActivityText.Text = "All corrections made";
+        if (!_isClosing && NotifyWhenFinishedCheckBox.IsChecked == true)
+        {
+            string? error = await App.Notifications.ShowTypingAsync(_trayIcon);
+            if (error is not null) StatusText.Text = $"Complete · {error}";
+        }
+    }
+
+    private async void TestTypingNotification_Click(object sender, RoutedEventArgs e)
+    {
+        string? error = await App.Notifications.ShowTypingAsync(_trayIcon, test: true);
+        if (!_isClosing) SharingError.Text = error ?? "";
     }
 
     private async Task RunReadyCountdownAsync(CancellationToken cancellationToken)
@@ -1337,7 +1355,7 @@ public sealed partial class MainWindow : Window
     {
         double pace = PaceSlider.Value, rhythm = RhythmSlider.Value;
         ActivityText.Text = "Checking the last word";
-        await Task.Delay(timing.NoticeTypo(rhythm), cancellationToken);
+        await Task.Delay(timing.NoticeTypo(rhythm, _source.AsSpan(_sourceIndex)), cancellationToken);
         await WaitIfPausedAsync(cancellationToken);
         UpdateCurrentCharacter(correction.Position);
         ActivityText.Text = "Fixing a typo";
@@ -1635,10 +1653,10 @@ public sealed partial class MainWindow : Window
         var titleBar = AppWindow.TitleBar;
         titleBar.BackgroundColor = background;
         titleBar.InactiveBackgroundColor = background;
-        // Keep the window title for task switching, but show branding only in the main heading.
+        // The full view has its own heading. Compact mode uses the native title.
         titleBar.IconShowOptions = Microsoft.UI.Windowing.IconShowOptions.HideIconAndSystemMenu;
-        titleBar.ForegroundColor = Microsoft.UI.Colors.Transparent;
-        titleBar.InactiveForegroundColor = Microsoft.UI.Colors.Transparent;
+        titleBar.ForegroundColor = _compactMode ? foreground : Microsoft.UI.Colors.Transparent;
+        titleBar.InactiveForegroundColor = titleBar.ForegroundColor;
         titleBar.ButtonBackgroundColor = background;
         titleBar.ButtonInactiveBackgroundColor = background;
         titleBar.ButtonForegroundColor = foreground;
@@ -1659,7 +1677,13 @@ public sealed partial class MainWindow : Window
             Microsoft.UI.Windowing.AppWindow.GetFromWindowId(
                 Microsoft.UI.Win32Interop.GetWindowIdFromWindow(_windowHandle));
         double windowScale = Math.Max(96u, GetDpiForWindow(_windowHandle)) / 96d;
-        appWindow.Resize(new Windows.Graphics.SizeInt32((int)Math.Ceiling(900 * windowScale), (int)Math.Ceiling(820 * windowScale)));
+        var work = Microsoft.UI.Windowing.DisplayArea.GetFromWindowId(appWindow.Id,
+            Microsoft.UI.Windowing.DisplayAreaFallback.Primary).WorkArea;
+        int width = Math.Min(work.Width, (int)Math.Ceiling(900 * windowScale));
+        int height = Math.Min(work.Height, (int)Math.Ceiling(820 * windowScale));
+        appWindow.MoveAndResize(new Windows.Graphics.RectInt32(
+            Math.Clamp(appWindow.Position.X, work.X, work.X + work.Width - width),
+            Math.Clamp(appWindow.Position.Y, work.Y, work.Y + work.Height - height), width, height));
         appWindow.SetIcon(System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", "AutoTyper.ico"));
 
         if (!SetWindowSubclass(
@@ -1801,9 +1825,10 @@ public sealed partial class MainWindow : Window
             IntPtr result = DefSubclassProc(hWnd, message, wParam, lParam);
             var limits = Marshal.PtrToStructure<WindowSizeLimits>(lParam);
             double scale = Math.Max(96u, GetDpiForWindow(hWnd)) / 96d;
-            const int minimumWidth = 800;
+            int minimumWidth = _compactMode ? 284 : 380;
+            int minimumHeight = _compactMode ? 320 : 600;
             limits.MinimumTrack.X = Math.Max(limits.MinimumTrack.X, (int)Math.Ceiling(minimumWidth * scale));
-            limits.MinimumTrack.Y = Math.Max(limits.MinimumTrack.Y, (int)Math.Ceiling(600 * scale));
+            limits.MinimumTrack.Y = Math.Max(limits.MinimumTrack.Y, (int)Math.Ceiling(minimumHeight * scale));
             Marshal.StructureToPtr(limits, lParam, false);
             return result;
         }

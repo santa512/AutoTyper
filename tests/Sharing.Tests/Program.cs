@@ -77,11 +77,14 @@ string typingPath = Path.Combine(testDir,"typing.json"), historyPath = Path.Comb
 try
 {
     var options = new TypingSettings { Pace=1.7, Rhythm=0.8, MistakeChance=0.03, DelaySeconds=4, MinimizeToTray=true, Theme="Light", TrayClickAction="Menu", TrayDoubleClickAction="Captions", HotkeyModifiers=0x4003,HotkeyKey=0x51,HotkeyLabel="Ctrl+Alt+Q", TranslateHotkey=new(0x4003,0x54,"Ctrl+Alt+T") };
+    options = options with { NotifyWhenFinished = true };
     TypingSettingsStore.Save(options,typingPath);
     Require(TypingSettingsStore.Load(typingPath)==options,"Typing settings persist across reloads");
     await Fail(()=>Task.Run(()=>TypingSettingsStore.Save(options with { DelaySeconds=double.NaN },typingPath)));
     File.WriteAllText(typingPath,"{\"HotkeyModifiers\":16390,\"HotkeyKey\":83,\"HotkeyLabel\":\"Ctrl+Shift+S\",\"Pace\":1.4}");
     var migrated=TypingSettingsStore.Load(typingPath);
+    Require(!migrated.NotifyWhenFinished && !new TypingSettings().NotifyWhenFinished,
+        "Typing notifications are opt-in for existing and new preferences");
     Require(migrated.Theme=="System"&&migrated.TrayClickAction=="Main"&&migrated.TrayDoubleClickAction=="Main","Older preferences retain System theme and main-window tray actions");
     Require(migrated.Pace==1.4 && migrated.HotkeyKey==83 && migrated.ScreenshotHotkey.Modifiers==0x4007,"Legacy shortcut collisions migrate without losing typing preferences");
     string oldOptions = System.Text.Json.JsonSerializer.Serialize(options with { ShareHotkey = new(0x4006,0x54,"Ctrl+Shift+T") });
@@ -125,15 +128,33 @@ Require(startupCommand is null,"Disabling startup removes only the app's startup
 await Fail(()=>Task.Run(()=>StartupRegistration.BuildCommand("relative.exe")));
 await Fail(()=>Task.Run(()=>StartupRegistration.BuildCommand("C:\\bad\"path.exe")));
 var clicks = new TrayClickTracker();
-clicks.ButtonDown();Require(clicks.Select()&&clicks.TakeSingle()&&!clicks.TakeSingle(),"One tray click runs one action after the delay");
-clicks.ButtonDown();clicks.Select();clicks.DoubleClick();
-Require(!clicks.TakeSingle()&&!clicks.Select(),"Double-click cancels the single action and ignores its trailing activation");
-clicks.ButtonDown();Require(clicks.Select()&&clicks.TakeSingle(),"A new click works after a double-click");
-clicks.ButtonDown();clicks.Select();clicks.Cancel();Require(!clicks.TakeSingle(),"Right-click, keyboard activation or disposal cancels a pending single action");
+var defaults = new TypingSettings();
+clicks.ButtonDown();
+Require(defaults.TrayClickAction == "Main" &&
+    clicks.Select(defaults.TrayClickAction, defaults.TrayDoubleClickAction) == TraySelection.Invoke &&
+    !clicks.TakeSingle(), "The default tray click opens Main immediately without starting a timer");
+Require(!clicks.DoubleClick() && clicks.Select("Main", "Main") == TraySelection.Ignore,
+    "A second click does not repeat the default action");
+clicks.ButtonDown();
+Require(clicks.Select("Menu", "None") == TraySelection.Invoke && !clicks.DoubleClick(),
+    "A disabled double-click doesn't delay the single action");
+clicks.ButtonDown();
+Require(clicks.Select("Screenshot", "Main") == TraySelection.Defer && clicks.TakeSingle() && !clicks.TakeSingle(),
+    "Distinct actions defer the single click and run it once");
+clicks.ButtonDown();
+clicks.Select("Screenshot", "Main");
+Require(clicks.DoubleClick() && !clicks.TakeSingle() && clicks.Select("Screenshot", "Main") == TraySelection.Ignore,
+    "Double-click replaces a distinct single action and ignores its trailing activation");
+clicks.ButtonDown();
+Require(clicks.Select("Main", "Main") == TraySelection.Invoke, "A new click works after a double-click");
+clicks.ButtonDown();
+clicks.Select("Main", "Settings");
+clicks.Cancel();
+Require(!clicks.TakeSingle(), "Right-click, keyboard activation or disposal cancels a pending single action");
 await Fail(()=>Task.Run(()=>new TypingSettings { Theme="Unknown" }.Validate()));
 await Fail(()=>Task.Run(()=>new TypingSettings { TrayClickAction="Unknown" }.Validate()));
 await Fail(()=>Task.Run(()=>new TypingSettings { TrayDoubleClickAction=null! }.Validate()));
-var backup = new SettingsBundle(new TypingSettings { Pace=1.6, RunOnStartup=true, Theme="Dark", TrayClickAction="None", TrayDoubleClickAction="Screenshot", TranslateHotkey=new(0x4003,0x54,"Ctrl+Alt+T") },
+var backup = new SettingsBundle(new TypingSettings { Pace=1.6, RunOnStartup=true, NotifyWhenFinished=true, Theme="Dark", TrayClickAction="None", TrayDoubleClickAction="Screenshot", TranslateHotkey=new(0x4003,0x54,"Ctrl+Alt+T") },
     settings, new TranslationSettings { ApiKey="test-translator-key-123456", Region="eastus", TargetLanguage="Japanese" },
     new SummarySettings { ApiKey="test-groq-primary-key-123456", SecondaryApiKey="test-groq-secondary-key-123456" });
 const string backupPassword = "test backup password";

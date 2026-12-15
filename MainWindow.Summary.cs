@@ -38,7 +38,7 @@ public sealed partial class MainWindow
         string language=TranslationLanguage.SelectedItem as string??"English";
         _summarizing=true;_summaryCancellation=new();
         CancellationToken token=_summaryCancellation.Token;
-        MainSummaryPanel.Visibility=Visibility.Visible;MainSummaryPanel.Width=300;MainSummaryPanel.IsExpanded=true;
+        MainSummaryPanel.Visibility=Visibility.Visible;MainSummaryPanel.IsExpanded=true;
         MainSummaryStatus.Text="Summarizing…";UpdateSummaryButton();
         try
         {

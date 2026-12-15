@@ -44,12 +44,21 @@ public sealed partial class CaptionWindow : Window
         presenter.IsMaximizable=false;
         var handle=WinRT.Interop.WindowNative.GetWindowHandle(this);
         double scale=Math.Max(96u,GetDpiForWindow(handle))/96d;
-        presenter.PreferredMinimumWidth=(int)Math.Ceiling(440*scale);
+        presenter.PreferredMinimumWidth=(int)Math.Ceiling(380*scale);
         presenter.PreferredMinimumHeight=(int)Math.Ceiling(200*scale);
         var area=DisplayArea.GetFromWindowId(AppWindow.Id,DisplayAreaFallback.Primary).WorkArea;
-        int width=(int)Math.Ceiling(720*scale),height=(int)Math.Ceiling(280*scale);
+        int width=Math.Min(area.Width,(int)Math.Ceiling(720*scale)),height=(int)Math.Ceiling(280*scale);
         AppWindow.MoveAndResize(new RectInt32(area.X+Math.Max(0,(area.Width-width)/2),area.Y+Math.Max(0,area.Height-height-32),width,height));
         AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory,"Assets","AutoTyper.ico"));
+        CaptionSurface.SizeChanged += (_, e) =>
+        {
+            bool compact = e.NewSize.Width < 640;
+            CaptionToolbar.RowSpacing = compact ? 8 : 0;
+            Grid.SetColumnSpan(CaptionSelectors, compact ? 2 : 1);
+            Grid.SetColumn(CaptionActions, compact ? 0 : 1);
+            Grid.SetColumnSpan(CaptionActions, compact ? 2 : 1);
+            Grid.SetRow(CaptionActions, compact ? 1 : 0);
+        };
         CaptionSurface.Loaded+=async (_,_)=>
         {
             ApplyTheme();

@@ -31,8 +31,16 @@ Console.WriteLine($"Single-key fixes: {corrections.Count(i => i == 1)}/1000. Mis
 foreach (string sample in new[] { "a", "ab\nnext", "ab\tfield", "ab emoji", "ab😀", "ab.cd", "abé" })
     Require(Samples(() => rhythm.CorrectionDueAt(sample, 0)).All(i => i >= 1 && i <= Math.Min(2, sample.Length)),
         "Corrections stay within the word and never cross a field or a line");
-var notice = Samples(() => rhythm.NoticeTypo(.5));
+var notice = Samples(() => rhythm.NoticeTypo(.5, " next"));
 Require(notice.Average() > 2100 && notice.Max() > 3500, "Corrections include visible hesitation");
+foreach (string tail in new[] { "", ".", "!?\n", "…  " })
+{
+    var last = Samples(() => rhythm.NoticeTypo(1, tail));
+    Require(last.Min() >= 650 && last.Max() <= 1450 && last.Average() < notice.Average() * .6,
+        "The final correction is quicker, including before trailing punctuation and whitespace");
+}
+Require(rhythm.NoticeTypo(0, " — 2") == 2100 && rhythm.NoticeTypo(0, "") == 950,
+    "Steady typing distinguishes a final correction from one before more content");
 Console.WriteLine($"Default timing in ms: keys {letters.Min()}–{letters.Max()}, line breaks {lines.Min()}–{lines.Max()}, typo recognition {notice.Min()}–{notice.Max()}");
 Console.WriteLine("Typing rhythm checks passed.");
 

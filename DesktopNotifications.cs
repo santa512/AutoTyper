@@ -5,7 +5,7 @@ using Microsoft.Windows.AppNotifications.Builder;
 
 namespace AutoTyper;
 
-internal sealed class ScreenshotNotifications : IDisposable
+internal sealed class DesktopNotifications : IDisposable
 {
     private bool _registered;
     internal string UnavailableReason { get; private set; } = "Windows notification unavailable";
@@ -33,7 +33,25 @@ internal sealed class ScreenshotNotifications : IDisposable
     private static string PreviewDirectory => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AutoTyper", "NotificationPreviews");
 
-    internal async Task<bool> ShowAsync(string title, string detail, CapturedScreen capture)
+    internal Task<bool> ShowScreenshotAsync(string title, string detail, CapturedScreen capture) =>
+        ShowAsync(title, detail, "screenshot", "capture", capture);
+
+    internal async Task<string?> ShowTypingAsync(TrayIcon? tray, bool test = false)
+    {
+        string title = test ? "Auto Typer notification test" : "Typing complete";
+        string text = test ? "This is how Auto Typer will notify you when typing finishes." : "Auto Typer finished typing.";
+        // Elevated sessions cannot register App SDK notifications. Use the existing
+        // tray icon only when registration is unavailable, respecting user settings.
+        if (!_registered)
+        {
+            if (tray?.IsVisible != true)
+                return "Enable Minimize to tray in General and save, or run Auto Typer without administrator privileges.";
+            return tray.ShowNotification(title, text) ? null : "Windows could not send the tray notification.";
+        }
+        return await ShowAsync(title, text, test ? "test" : "complete", "typing") ? null : UnavailableReason;
+    }
+
+    private async Task<bool> ShowAsync(string title, string detail, string tag, string group, CapturedScreen? capture = null)
     {
         if (!_registered) return false;
         try
@@ -43,33 +61,40 @@ internal sealed class ScreenshotNotifications : IDisposable
                 UnavailableReason = "Windows notifications are disabled";
                 return false;
             }
-            CleanOldPreviews();
             AppNotificationBuilder builder = new AppNotificationBuilder().AddText(title).AddText(detail);
-            try
-            {
-                byte[] preview = await ScreenshotPng.EncodeAsync(capture, 480);
-                Directory.CreateDirectory(PreviewDirectory);
-                string path = Path.Combine(PreviewDirectory, $"screenshot-{Guid.NewGuid():N}.png");
-                await File.WriteAllBytesAsync(path, preview);
-                builder.SetInlineImage(new Uri(path));
-            }
-            catch (Exception exception)
-            {
-                // A preview failure must still allow a text-only Windows notification.
-                Debug.WriteLine($"Notification preview unavailable: {exception}");
-            }
+            if (capture is { } screen) await AddPreviewAsync(builder, screen);
             if (!_registered) return false;
             AppNotification notification = builder.BuildNotification();
             notification.Expiration = DateTimeOffset.Now.AddDays(1);
-            notification.Tag = "screenshot";
-            notification.Group = "capture";
+            notification.Tag = tag;
+            notification.Group = group;
             AppNotificationManager.Default.Show(notification);
+            if (notification.Id == 0) UnavailableReason = "Windows did not accept the notification";
             return notification.Id != 0;
         }
         catch (Exception exception)
         {
+            UnavailableReason = "Windows could not send the notification";
             Debug.WriteLine($"Windows notification failed: {exception}");
             return false;
+        }
+    }
+
+    private static async Task AddPreviewAsync(AppNotificationBuilder builder, CapturedScreen capture)
+    {
+        try
+        {
+            CleanOldPreviews();
+            byte[] preview = await ScreenshotPng.EncodeAsync(capture, 480);
+            Directory.CreateDirectory(PreviewDirectory);
+            string path = Path.Combine(PreviewDirectory, $"screenshot-{Guid.NewGuid():N}.png");
+            await File.WriteAllBytesAsync(path, preview);
+            builder.SetInlineImage(new Uri(path));
+        }
+        catch (Exception exception)
+        {
+            // A preview failure must still allow a text-only Windows notification.
+            Debug.WriteLine($"Notification preview unavailable: {exception}");
         }
     }
 

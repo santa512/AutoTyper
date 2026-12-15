@@ -3,9 +3,8 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     Title="Auto Typer tray menu">
-    <Border x:Name="MenuSurface" Padding="6" CornerRadius="8"
+    <Border x:Name="MenuSurface" Padding="7"
             Background="{ThemeResource ApplicationPageBackgroundThemeBrush}"
-            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1"
             KeyDown="MenuSurface_KeyDown">
         <Border.Resources>
             <Style x:Key="TraySeparatorStyle" TargetType="Border">
