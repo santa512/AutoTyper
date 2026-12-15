@@ -1,6 +1,6 @@
 # Auto Typer — Detailed guide
 
-**Version 0.3.8** · Windows desktop · x64
+**Version 0.3.9** · Windows desktop · x64
 
 Type into other apps with a natural rhythm, capture screenshots, scan QR codes, extract English text offline, and share screenshot links. Global shortcuts and optional tray mode keep the tools within reach.
 
@@ -8,7 +8,7 @@ Type into other apps with a natural rhythm, capture screenshots, scan QR codes, 
 
 ## Choose your download
 
-The main x64 app is v0.3.8. Compact and ARM64 remain on v0.2.2. The recommended download includes the screen tools and tray features. Compact keeps the smaller typing-focused interface.
+The main x64 app is v0.3.9. Compact and ARM64 remain on v0.2.2. The recommended download includes the screen tools and tray features. Compact keeps the smaller typing-focused interface.
 
 | Edition | Download | Size | Included |
 | --- | --- | --- | --- |
@@ -21,7 +21,7 @@ The guide below describes the recommended app; see the [Compact guide](../native
 
 1. Download your chosen EXE from the links above or the repository's Releases page.
 2. Double-click it. Neither edition needs an installer.
-3. Keep the recommended filename as **AutoTyper.exe**. Its bundled runtimes and English OCR models extract to a local cache on first launch, which can take a moment.
+3. Allow a moment on first launch while the main app extracts its bundled runtimes and English OCR models. Files named `AutoTyper (1).exe` work too.
 
 Only your chosen EXE is needed; the checksum is optional verification. Do not download the source ZIP to run the app. The main download includes its runtimes and offline OCR models. Compact is under 1 MB and uses Windows system components directly.
 
@@ -186,7 +186,7 @@ The app does not read text from the destination, record your physical typing, or
 | Nothing is being typed | Release Ctrl/Alt/Shift/Windows; confirm the destination accepts simulated input and does not run with higher privileges. |
 | The hotkey does not work | Hover over the pencil for registration feedback and choose a different combination. |
 | Corrections land in the wrong place | Use a plain text field and avoid moving the caret, changing selection, or enabling automatic editor transformations. |
-| The app fails after renaming the EXE | Restore the filename `AutoTyper.exe`; WinUI uses it to resolve application resources. |
+| A renamed download shows `XamlParseException` on startup | Download v0.3.9 or later. For an older build, use the original name `AutoTyper.exe` in an empty folder. |
 | First launch takes longer | The single-file build extracts its bundled runtimes on first launch. |
 
 ## Build from source

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.9
+
+- Fix a startup crash when a browser saves the portable x64 app as `AutoTyper (1).exe` or the file is renamed manually.
+- Test the packaged main window under both the original and a renamed filename before publishing.
+
 ## 0.3.8
 
 - Switch the main x64 app to a vertical Compact mode with a title bar, pin, countdown and typing progress.
