@@ -19,6 +19,21 @@ foreach ($name in @('AutoTyper','AutoTyperCompact')) {
     if ($name -eq 'AutoTyper') {
         $probe = Start-Process -FilePath $exe -ArgumentList '--caption-self-test' -Wait -PassThru -WindowStyle Hidden
         if ($probe.ExitCode -ne 0) { throw 'Packaged local caption engine self-test failed.' }
+        # Browser duplicate downloads change the executable name used for WinUI resource lookup.
+        $renamed = Join-Path $env:RUNNER_TEMP "AutoTyper ($([Guid]::NewGuid().ToString('N'))).exe"
+        Copy-Item -LiteralPath $exe -Destination $renamed
+        try {
+            foreach ($path in @($exe, $renamed)) {
+                $probe = Start-Process -FilePath $path -ArgumentList '--window-self-test' -PassThru -WindowStyle Hidden
+                if (!$probe.WaitForExit(60000)) {
+                    $probe.Kill()
+                    $probe.WaitForExit()
+                    throw "Window startup timed out for $path"
+                }
+                if ($probe.ExitCode -ne 0) { throw "Window startup failed for $path" }
+            }
+        } finally { Remove-Item -LiteralPath $renamed }
+        Write-Output 'PASS: Packaged main window loads with both original and renamed EXE filenames.'
     }
     $msi = Join-Path $assets "$name-Setup-$Architecture.msi"
     $log = Join-Path $env:RUNNER_TEMP "$name-install.log"

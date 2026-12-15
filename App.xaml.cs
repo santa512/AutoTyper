@@ -33,6 +33,23 @@ public partial class App : Application
 
     private void Launch()
     {
+        if (Environment.GetCommandLineArgs().Contains("--window-self-test"))
+        {
+            // Exercise the packaged XAML without loading user settings or registering shortcuts.
+            try
+            {
+                var window = new MainWindow(new TypingSettings(), registerHotkeys: false);
+                window.Close();
+                Environment.ExitCode = 0;
+            }
+            catch (Exception e)
+            {
+                StartupDiagnostics.Write(e.ToString());
+                Environment.ExitCode = 1;
+            }
+            Exit();
+            return;
+        }
         if (Environment.GetCommandLineArgs().Contains("--caption-self-test"))
         {
             try { CaptionSpeechRuntime.EnsureAvailable(); CaptionSpeechRuntime.EnsureWhisperAvailable(); Environment.ExitCode=0; }
