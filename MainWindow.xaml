@@ -13,23 +13,24 @@
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
-        <Grid Margin="0,0,0,24" ColumnSpacing="20">
+        <Grid x:Name="WindowHeader" Margin="0,0,0,24" ColumnSpacing="12">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-        <StackPanel Spacing="6">
-            <StackPanel Orientation="Horizontal" Spacing="12">
-                <Image Source="ms-appx:///Assets/AutoTyper.svg" Width="32" Height="32" VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw" />
-                <TextBlock Text="Auto Typer" FontSize="30" FontWeight="SemiBold" />
+        <StackPanel x:Name="Brand" VerticalAlignment="Center" Orientation="Horizontal" Spacing="12">
+                <Image x:Name="BrandIcon" Source="ms-appx:///Assets/AutoTyper.svg" Width="32" Height="32" VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw" />
+                <TextBlock x:Name="BrandTitle" VerticalAlignment="Center" Text="Auto Typer" FontSize="30" FontWeight="SemiBold" />
                 <Border Padding="8,3" CornerRadius="5" VerticalAlignment="Center"
                         Background="{ThemeResource SubtleFillColorSecondaryBrush}">
                     <TextBlock x:Name="VersionBadge" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                 </Border>
             </StackPanel>
-
-        </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Top">
+            <Button x:Name="CompactButton" Click="CompactMode_Click" Width="36" Height="36" MinWidth="36" Padding="0"
+                    ToolTipService.ToolTip="Compact mode" AutomationProperties.Name="Compact mode">
+                <SymbolIcon Symbol="BackToWindow" />
+            </Button>
             <ToggleButton
                 x:Name="PinButton" Width="36" Height="36" MinWidth="36" Padding="0"
                 Grid.Column="1"
@@ -46,50 +47,49 @@
         </Grid>
 
         <Grid Grid.Row="1" ColumnSpacing="20">
-            <Border
+            <Border x:Name="EditorCard"
                 Grid.Column="0"
                 Padding="22"
                 CornerRadius="12"
                 Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                 BorderThickness="1">
-                <Grid RowSpacing="14">
+                <Grid x:Name="EditorLayout" RowSpacing="14">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="*" />
                         <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
-                    <Grid ColumnSpacing="16">
+                    <Grid x:Name="EditorHeader" ColumnSpacing="16">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                    <StackPanel Spacing="4" VerticalAlignment="Center">
-                        <TextBlock Text="Practice text" FontSize="18" FontWeight="SemiBold" />
-
-                    </StackPanel>
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                        <ComboBox x:Name="TranslationLanguage" Width="154" Height="36" MinHeight="36" VerticalAlignment="Center" AutomationProperties.Name="Translation language"
+                        <TextBlock x:Name="EditorHeading" Text="Practice text" VerticalAlignment="Center" FontSize="18" FontWeight="SemiBold" />
+                        <Grid x:Name="EditorTools" Grid.Column="1" ColumnSpacing="8" VerticalAlignment="Center">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <ComboBox x:Name="TranslationLanguage" Width="154" MinWidth="0" HorizontalAlignment="Stretch" Height="36" MinHeight="36" VerticalAlignment="Center" AutomationProperties.Name="Translation language"
                                   SelectionChanged="TranslationLanguage_SelectionChanged" ToolTipService.ToolTip="Translate clipboard text into this language" />
-                        <Button x:Name="TranslateButton" VerticalAlignment="Center" Width="36" Height="36" MinWidth="36" Padding="0" IsEnabled="False"
+                        <Button x:Name="TranslateButton" Grid.Column="1" VerticalAlignment="Center" Width="36" Height="36" MinWidth="36" Padding="0" IsEnabled="False"
                                 Click="TranslateButton_Click" AutomationProperties.Name="Translate clipboard text"
                                 ToolTipService.ToolTip="Translate clipboard text with Microsoft Translator">
                             <FontIcon Glyph="&#xF2B7;" FontSize="17" />
                         </Button>
-                        <Button x:Name="SummarizeButton" VerticalAlignment="Center" Width="36" Height="36" MinWidth="36" Padding="0" IsEnabled="False" Click="Summarize_Click" AutomationProperties.Name="Summarize input text" ToolTipService.ToolTip="Summarize input text with Groq"><PathIcon Width="18" Height="18" Data="M10,1 L12.6,7.4 L19,10 L12.6,12.6 L10,19 L7.4,12.6 L1,10 L7.4,7.4 Z M20,0 L21.2,2.8 L24,4 L21.2,5.2 L20,8 L18.8,5.2 L16,4 L18.8,2.8 Z" /></Button>
-                        <Button x:Name="ClipboardButton" VerticalAlignment="Center"
+                        <Button x:Name="SummarizeButton" Grid.Column="2" VerticalAlignment="Center" Width="36" Height="36" MinWidth="36" Padding="0" IsEnabled="False" Click="Summarize_Click" AutomationProperties.Name="Summarize input text" ToolTipService.ToolTip="Summarize input text with Groq"><PathIcon Width="18" Height="18" Data="M10,1 L12.6,7.4 L19,10 L12.6,12.6 L10,19 L7.4,12.6 L1,10 L7.4,7.4 Z M20,0 L21.2,2.8 L24,4 L21.2,5.2 L20,8 L18.8,5.2 L16,4 L18.8,2.8 Z" /></Button>
+                        <Button x:Name="ClipboardButton" Grid.Column="3" VerticalAlignment="Center"
                                 Width="36" Height="36" MinWidth="36" Padding="0"
                                 Click="ClipboardButton_Click" AutomationProperties.Name="Paste from clipboard"
                                 ToolTipService.ToolTip="Paste from clipboard">
                             <FontIcon Glyph="&#xE77F;" FontSize="16" />
                         </Button>
-                        </StackPanel>
+                        </Grid>
                     </Grid>
-                    <Grid Grid.Row="1" ColumnSpacing="12">
+                    <ScrollViewer x:Name="EditorViewport" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <Grid>
+                        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                     <TextBox
-                        x:Name="SourceBox"
+                        x:Name="SourceBox" AutomationProperties.Name="Practice text" VerticalAlignment="Top" Height="100"
                         Grid.Column="0"
                         MinHeight="100"
                         SelectionHighlightColorWhenNotFocused="#FFB8860B"
@@ -99,15 +99,14 @@
                         ScrollViewer.VerticalScrollBarVisibility="Auto"
                         TextChanged="SourceBox_TextChanged"
                         Text="The best way to improve your typing is to practice at a comfortable pace." />
-                        <Expander x:Name="MainSummaryPanel" Grid.Column="1" Header="AI summary" Width="300" Visibility="Collapsed" HorizontalContentAlignment="Stretch" VerticalAlignment="Top">
+                        <Expander x:Name="MainSummaryPanel" Grid.Column="1" Margin="12,0,0,0" HorizontalAlignment="Stretch" Header="AI summary" Width="300" Visibility="Collapsed" HorizontalContentAlignment="Stretch" VerticalAlignment="Top">
                             <StackPanel Spacing="8">
                                 <TextBlock x:Name="MainSummaryStatus" FontSize="12" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
                                 <ScrollViewer MaxHeight="200" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><TextBlock x:Name="MainSummaryText" TextWrapping="Wrap" IsTextSelectionEnabled="True" /></ScrollViewer>
                                 <Button Width="28" Height="28" MinWidth="28" Padding="0" HorizontalAlignment="Right" Click="MainSummaryClose_Click" AutomationProperties.Name="Close summary" ToolTipService.ToolTip="Close summary"><FontIcon Glyph="&#xE711;" FontSize="12" /></Button>
                             </StackPanel>
                         </Expander>
-                    </Grid>
-                    <Border x:Name="HistoryPanel" Grid.Row="2" Visibility="Collapsed" Padding="12" CornerRadius="8"
+                    <Border x:Name="HistoryPanel" Grid.Row="2" Grid.ColumnSpan="2" Margin="0,12,0,0" Visibility="Collapsed" Padding="12" CornerRadius="8"
                             Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
                         <StackPanel Spacing="8">
                             <Grid>
@@ -116,13 +115,13 @@
                             </Grid>
                             <TextBlock Text="Shared screenshots are saved for 14 days." TextWrapping="Wrap" FontSize="12" />
                             <TextBlock x:Name="HistoryEmptyText" Text="Your shared screenshots will appear here." TextWrapping="Wrap" />
-                                    <Grid ColumnSpacing="12" Margin="12,0,12,0">
-                                        <Grid.ColumnDefinitions><ColumnDefinition Width="110" /><ColumnDefinition Width="*" /><ColumnDefinition Width="72" /></Grid.ColumnDefinitions>
+                                    <Grid ColumnSpacing="6" Margin="8,0,8,0">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="2*" MinWidth="80" MaxWidth="110" /><ColumnDefinition Width="3*" /><ColumnDefinition Width="72" /></Grid.ColumnDefinitions>
                                         <TextBlock Text="Timeline" FontSize="12" FontWeight="SemiBold" />
                                         <TextBlock Grid.Column="1" Text="Shared URL" FontSize="12" FontWeight="SemiBold" />
                                         <TextBlock Grid.Column="2" Text="Actions" FontSize="12" FontWeight="SemiBold" />
                                     </Grid>
-                                    <ListView x:Name="ShareHistoryList" Margin="4,4,4,4" MaxHeight="130" SelectionMode="None" IsItemClickEnabled="False"
+                                    <ListView x:Name="ShareHistoryList" MinWidth="0" MaxHeight="130" SelectionMode="None" IsItemClickEnabled="False"
                                               HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.HorizontalScrollMode="Disabled">
                                         <ListView.ItemContainerStyle>
                                             <Style TargetType="ListViewItem">
@@ -133,12 +132,12 @@
                                         </ListView.ItemContainerStyle>
                                         <ListView.ItemTemplate>
                                             <DataTemplate>
-                                                <Grid ColumnSpacing="12" Margin="0,8,0,8">
-                                                    <Grid.ColumnDefinitions><ColumnDefinition Width="110" /><ColumnDefinition Width="*" /><ColumnDefinition Width="72" /></Grid.ColumnDefinitions>
-                                                    <TextBlock Text="{Binding TimelineLabel}" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
+                                                <Grid ColumnSpacing="6" Margin="0,8,0,8">
+                                                    <Grid.ColumnDefinitions><ColumnDefinition Width="2*" MinWidth="80" MaxWidth="110" /><ColumnDefinition Width="3*" /><ColumnDefinition Width="72" /></Grid.ColumnDefinitions>
+                                                    <TextBlock Text="{Binding TimelineLabel}" TextWrapping="Wrap" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
                                                     <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
                                                         <TextBlock Text="{Binding Url}" TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{Binding Url}" />
-                                                        <TextBlock Text="{Binding ExpiryLabel}" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                                        <TextBlock Text="{Binding ExpiryLabel}" TextWrapping="Wrap" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                                     </StackPanel>
                                                     <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
                                                         <Button Tag="{Binding Url}" Click="HistoryCopy_Click" Width="32" Height="32" MinWidth="32" Padding="0" ToolTipService.ToolTip="Copy URL" AutomationProperties.Name="Copy shared URL"><FontIcon Glyph="&#xE8C8;" FontSize="15" /></Button>
@@ -150,10 +149,13 @@
                                     </ListView>
                         </StackPanel>
                     </Border>
-                    <StackPanel Grid.Row="3" Spacing="8">
-                        <Grid>
-                            <TextBlock x:Name="StatusText" Text="Ready" FontSize="12" AutomationProperties.LiveSetting="Polite" />
-                            <TextBlock x:Name="ProgressText" HorizontalAlignment="Right" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    </Grid>
+                    </ScrollViewer>
+                    <StackPanel x:Name="TypingStatus" Grid.Row="2" Spacing="8">
+                        <Grid ColumnSpacing="8">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                            <TextBlock x:Name="StatusText" TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{Binding Text, ElementName=StatusText}" Text="Ready" FontSize="12" AutomationProperties.LiveSetting="Polite" />
+                            <TextBlock x:Name="ProgressText" Grid.Column="1" HorizontalAlignment="Right" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                             <ToolTipService.ToolTip><TextBlock x:Name="ActivityText" TextWrapping="Wrap" MaxWidth="350" /></ToolTipService.ToolTip>
                         </Grid>
                         <ProgressBar x:Name="TypingProgressBar" Height="3" MinHeight="3" Minimum="0" Maximum="100" Value="0" IsIndeterminate="False" AutomationProperties.Name="Typing progress" />
@@ -164,17 +166,25 @@
 
         </Grid>
 
-        <Grid Grid.Row="2" Margin="0,20,0,0" ColumnSpacing="24">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
-            <StackPanel Spacing="6" VerticalAlignment="Bottom">
-                <TextBlock x:Name="RegionSelectionText" Text="Select a screen region" FontSize="12"
+        <Grid x:Name="Footer" Grid.Row="2" Margin="0,20,0,0" ColumnSpacing="12">
+            <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+            <StackPanel x:Name="CompactActions" Grid.Row="2" Visibility="Collapsed" Orientation="Horizontal"
+                        VerticalAlignment="Center" Spacing="6">
+                <Button x:Name="ExpandButton" Click="CompactMode_Click" Width="32" Height="32" MinWidth="32" Padding="0"
+                        AutomationProperties.Name="Restore full window" ToolTipService.ToolTip="Restore full window">
+                    <SymbolIcon Symbol="FullScreen" />
+                </Button>
+                <ToggleButton x:Name="CompactPinButton" Click="PinButton_Click" Width="32" Height="32" MinWidth="32" Padding="0"
+                              AutomationProperties.Name="Keep window on top" ToolTipService.ToolTip="Keep window on top">
+                    <FontIcon Glyph="&#xE718;" FontSize="16" />
+                </ToggleButton>
+            </StackPanel>
+                <TextBlock x:Name="RegionSelectionText" Grid.ColumnSpan="3" Margin="0,0,0,6" Text="Select a screen region" FontSize="12"
                            ToolTipService.ToolTip="{Binding Text, ElementName=RegionSelectionText}"
                            TextTrimming="CharacterEllipsis" AutomationProperties.LiveSetting="Polite"
                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                <StackPanel x:Name="RegionTools" Orientation="Horizontal" Spacing="8">
+                <StackPanel x:Name="RegionTools" Grid.Row="1" Orientation="Horizontal" Spacing="8">
                     <Button x:Name="CaptionsButton" Click="Captions_Click" Width="36" Height="36" MinWidth="36" Padding="0" AutomationProperties.Name="Live captions" ToolTipService.ToolTip="Live English captions · System audio, with optional microphone"><TextBlock Text="CC" FontSize="14" FontWeight="Bold" /></Button>
                     <Button x:Name="QrToolButton" Tag="QR" Click="RegionButton_Click" Width="36" Height="36" MinWidth="36" Padding="0"
                             AutomationProperties.Name="Scan QR code" ToolTipService.ToolTip="Scan QR code">
@@ -209,14 +219,13 @@
                         <FontIcon Glyph="&#xE81C;" FontSize="17" />
 
                     </Button>
-                    <ToggleSwitch x:Name="CopyResultToggle" IsOn="False" MinWidth="0" FontSize="12"
-                                  VerticalAlignment="Center" Margin="8,0,0,0"
+                </StackPanel>
+                <ToggleSwitch x:Name="CopyResultToggle" Grid.Row="1" Grid.Column="1" IsOn="False" MinWidth="0" FontSize="12"
+                                  VerticalAlignment="Center"
                                   OnContent="Copy result to clipboard" OffContent="Copy result to clipboard"
                                   AutomationProperties.Name="Copy result to clipboard"
                                   ToolTipService.ToolTip="QR and Text Extract: also copy recognized text. Translate: copy the original and translation. Screenshot: copy image instead of Save As. Share: copies the public link." />
-                </StackPanel>
-            </StackPanel>
-            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Bottom">
+            <StackPanel x:Name="TypingActions" Grid.Row="1" Grid.Column="2" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
                 <Button
                     x:Name="StopButton"
                     Content="Pause"
@@ -233,11 +242,15 @@
         </Grid>
         </Grid>
         <ContentControl x:Name="SharingPanel" Visibility="Collapsed" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
-        <Grid RowSpacing="20" ColumnSpacing="24">
+        <Grid x:Name="SettingsLayout" RowSpacing="20" ColumnSpacing="24">
             <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-            <Grid.ColumnDefinitions><ColumnDefinition Width="168" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-            <TextBlock Grid.ColumnSpan="2" Text="Settings" FontSize="26" FontWeight="SemiBold" />
-            <StackPanel Grid.Row="1" Spacing="8">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+            <Grid Grid.ColumnSpan="2" ColumnSpacing="12">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                <TextBlock Text="Settings" FontSize="26" FontWeight="SemiBold" />
+                <ComboBox x:Name="SettingsPicker" Grid.Column="1" Visibility="Collapsed" HorizontalAlignment="Stretch" MaxWidth="260" VerticalAlignment="Center" AutomationProperties.Name="Settings section" SelectionChanged="SettingsPicker_SelectionChanged" />
+            </Grid>
+            <StackPanel x:Name="SettingsTabs" Width="168" Grid.Row="1" Spacing="8">
                 <ToggleButton x:Name="GeneralSettingsTab" Content="General" Tag="General" IsChecked="True" Click="SettingsSection_Click" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" />
                 <ToggleButton x:Name="TypingSettingsTab" Content="Auto Typer" Tag="Typing" Click="SettingsSection_Click" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" />
                 <ToggleButton x:Name="CloudSettingsTab" Content="Cloudflare bucket" Tag="Cloud" Click="SettingsSection_Click" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" />
@@ -256,7 +269,7 @@
                         <ToggleSwitch x:Name="HideFromScreenCaptureToggle" Toggled="HideFromScreenCapture_Toggled" Header="Hide from screen capture" OnContent="Enabled" OffContent="Disabled" ToolTipService.ToolTip="Hide the main window and live captions from supported screenshots and screen sharing. Applies immediately; Save remembers the choice." />
                         <TextBlock x:Name="CaptureProtectionStatus" TextWrapping="Wrap" FontSize="12" Visibility="Collapsed" />
                         <ComboBox x:Name="ThemeSelector" Header="Theme" Width="220" HorizontalAlignment="Left" SelectionChanged="ThemeSelector_SelectionChanged" AutomationProperties.Name="App theme" />
-                        <Grid ColumnSpacing="16"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                        <Grid x:Name="TraySelectors" ColumnSpacing="16"><Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                             <ComboBox x:Name="TrayClickSelector" Header="Tray click" HorizontalAlignment="Stretch" AutomationProperties.Name="Tray single click action" />
                             <ComboBox x:Name="TrayDoubleClickSelector" Grid.Column="1" Header="Tray double-click" HorizontalAlignment="Stretch" AutomationProperties.Name="Tray double click action" />
                         </Grid>
@@ -280,7 +293,8 @@
                     <StackPanel x:Name="TypingSettingsSection" Spacing="16">
                         <TextBlock Text="Auto Typer" FontSize="20" FontWeight="SemiBold" />
                         <TextBlock Text="Choose your typing pace, rhythm and delay. Configure shortcuts in Hotkeys." TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                    <Grid  ColumnSpacing="24">
+                    <Grid x:Name="TypingSliders" ColumnSpacing="24">
+                        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="*" />
@@ -328,14 +342,19 @@
                     </Grid>
 
                     <NumberBox x:Name="ReadyDelayBox" Header="Delay (seconds)" AutomationProperties.Name="Ready delay in seconds" Width="160" HorizontalAlignment="Left" Minimum="0" Maximum="10" Value="3" SmallChange="0.5" SpinButtonPlacementMode="Inline" ValueChanged="ReadyDelayBox_ValueChanged" />
-
-
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                            <CheckBox x:Name="NotifyWhenFinishedCheckBox" Content="Notify when typing finishes"
+                                      FontSize="13" ToolTipService.ToolTip="Show a Windows notification when typing completes. The typed text stays private." />
+                            <Button Grid.Column="1" Content="Test" FontSize="12" Padding="10,4" Click="TestTypingNotification_Click"
+                                    AutomationProperties.Name="Test typing notification" ToolTipService.ToolTip="Send a test notification now" />
+                        </Grid>
                     </StackPanel>
                     <Border Height="1" Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
                     <StackPanel x:Name="CloudSettingsSection" Spacing="12" Padding="0,0,0,12">
                         <TextBlock Text="Cloudflare bucket" FontSize="20" FontWeight="SemiBold" />
                         <TextBlock Text="Shared screenshots are saved for 14 days. Anyone with the link can view the image." TextWrapping="Wrap" />
-                        <HyperlinkButton Content="Create R2 keys — Object Read &amp; Write for this bucket" NavigateUri="https://developers.cloudflare.com/r2/api/tokens/" Padding="0" />
+                        <HyperlinkButton NavigateUri="https://developers.cloudflare.com/r2/api/tokens/" Padding="0"><TextBlock Text="Create R2 keys — Object Read &amp; Write for this bucket" TextWrapping="Wrap" /></HyperlinkButton>
                         <TextBox x:Name="SharingAccount" Header="Cloudflare account ID" PlaceholderText="32-character account ID" />
                         <TextBox x:Name="SharingBucket" Header="Bucket name" PlaceholderText="my-screenshots" />
                         <ComboBox x:Name="SharingJurisdiction" Header="Bucket jurisdiction" HorizontalAlignment="Stretch" SelectedIndex="0">
@@ -354,39 +373,45 @@
                         <TextBlock Text="Hotkeys" FontSize="20" FontWeight="SemiBold" />
                         <TextBlock Text="Global shortcuts work from other apps. Select the pencil, then press a combination. Changes apply when you save." TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                         <Grid ColumnSpacing="12">
-                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="220" /><ColumnDefinition Width="36" /></Grid.ColumnDefinitions>
-                            <TextBlock Text="Typing start / pause / resume" VerticalAlignment="Center" />
-                            <TextBox x:Name="HotkeyInput" Grid.Column="1" IsReadOnly="True" KeyDown="HotkeyInput_KeyDown" AutomationProperties.Name="Typing start / pause / resume hotkey" />
+                            <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="36" /></Grid.ColumnDefinitions>
+                            <TextBlock Text="Typing start / pause / resume" TextWrapping="Wrap" VerticalAlignment="Center" />
+                            <TextBox x:Name="HotkeyInput" Grid.Column="1" Width="220" IsReadOnly="True" KeyDown="HotkeyInput_KeyDown" AutomationProperties.Name="Typing start / pause / resume hotkey" />
                             <Button x:Name="RecordHotkeyButton" Grid.Column="2" Tag="Typing" Click="RecordHotkeyButton_Click" Width="36" Height="36" MinWidth="36" Padding="0" AutomationProperties.Name="Change Typing start / pause / resume hotkey" ToolTipService.ToolTip="Record a new shortcut; Save to apply"><FontIcon Glyph="&#xE70F;" FontSize="15" /></Button>
                         </Grid>
                         <Grid ColumnSpacing="12">
-                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="220" /><ColumnDefinition Width="36" /></Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="36" /></Grid.ColumnDefinitions>
                             <TextBlock Text="Screenshot" VerticalAlignment="Center" />
-                            <TextBox x:Name="ScreenshotHotkeyInput" Grid.Column="1" IsReadOnly="True" KeyDown="HotkeyInput_KeyDown" AutomationProperties.Name="Screenshot hotkey" />
+                            <TextBox x:Name="ScreenshotHotkeyInput" Grid.Column="1" Width="220" IsReadOnly="True" KeyDown="HotkeyInput_KeyDown" AutomationProperties.Name="Screenshot hotkey" />
                             <Button x:Name="ScreenshotHotkeyButton" Grid.Column="2" Tag="Screenshot" Click="RecordHotkeyButton_Click" Width="36" Height="36" MinWidth="36" Padding="0" AutomationProperties.Name="Change Screenshot hotkey" ToolTipService.ToolTip="Record a new shortcut; Save to apply"><FontIcon Glyph="&#xE70F;" FontSize="15" /></Button>
                         </Grid>
                         <Grid ColumnSpacing="12">
-                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="220" /><ColumnDefinition Width="36" /></Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="36" /></Grid.ColumnDefinitions>
                             <TextBlock Text="Instant share" VerticalAlignment="Center" />
-                            <TextBox x:Name="ShareHotkeyInput" Grid.Column="1" IsReadOnly="True" KeyDown="HotkeyInput_KeyDown" AutomationProperties.Name="Instant share hotkey" />
+                            <TextBox x:Name="ShareHotkeyInput" Grid.Column="1" Width="220" IsReadOnly="True" KeyDown="HotkeyInput_KeyDown" AutomationProperties.Name="Instant share hotkey" />
                             <Button x:Name="ShareHotkeyButton" Grid.Column="2" Tag="Share" Click="RecordHotkeyButton_Click" Width="36" Height="36" MinWidth="36" Padding="0" AutomationProperties.Name="Change Instant share hotkey" ToolTipService.ToolTip="Record a new shortcut; Save to apply"><FontIcon Glyph="&#xE70F;" FontSize="15" /></Button>
                         </Grid>
                         <Grid ColumnSpacing="12">
-                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="220" /><ColumnDefinition Width="36" /></Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="36" /></Grid.ColumnDefinitions>
                             <TextBlock Text="QR code" VerticalAlignment="Center" />
-                            <TextBox x:Name="QrHotkeyInput" Grid.Column="1" IsReadOnly="True" KeyDown="HotkeyInput_KeyDown" AutomationProperties.Name="QR code hotkey" />
+                            <TextBox x:Name="QrHotkeyInput" Grid.Column="1" Width="220" IsReadOnly="True" KeyDown="HotkeyInput_KeyDown" AutomationProperties.Name="QR code hotkey" />
                             <Button x:Name="QrHotkeyButton" Grid.Column="2" Tag="QR" Click="RecordHotkeyButton_Click" Width="36" Height="36" MinWidth="36" Padding="0" AutomationProperties.Name="Change QR code hotkey" ToolTipService.ToolTip="Record a new shortcut; Save to apply"><FontIcon Glyph="&#xE70F;" FontSize="15" /></Button>
                         </Grid>
                         <Grid ColumnSpacing="12">
-                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="220" /><ColumnDefinition Width="36" /></Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="36" /></Grid.ColumnDefinitions>
                             <TextBlock Text="Text extract" VerticalAlignment="Center" />
-                            <TextBox x:Name="TextExtractHotkeyInput" Grid.Column="1" IsReadOnly="True" KeyDown="HotkeyInput_KeyDown" AutomationProperties.Name="Text extract hotkey" />
+                            <TextBox x:Name="TextExtractHotkeyInput" Grid.Column="1" Width="220" IsReadOnly="True" KeyDown="HotkeyInput_KeyDown" AutomationProperties.Name="Text extract hotkey" />
                             <Button x:Name="TextExtractHotkeyButton" Grid.Column="2" Tag="Text Extract" Click="RecordHotkeyButton_Click" Width="36" Height="36" MinWidth="36" Padding="0" AutomationProperties.Name="Change Text extract hotkey" ToolTipService.ToolTip="Record a new shortcut; Save to apply"><FontIcon Glyph="&#xE70F;" FontSize="15" /></Button>
                         </Grid>
                         <Grid ColumnSpacing="12">
-                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="220" /><ColumnDefinition Width="36" /></Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="36" /></Grid.ColumnDefinitions>
                             <TextBlock Text="Instant translate from clipboard" VerticalAlignment="Center" TextWrapping="Wrap" />
-                            <TextBox x:Name="TranslateHotkeyInput" Grid.Column="1" IsReadOnly="True" KeyDown="HotkeyInput_KeyDown" AutomationProperties.Name="Instant translate from clipboard hotkey" />
+                            <TextBox x:Name="TranslateHotkeyInput" Grid.Column="1" Width="220" IsReadOnly="True" KeyDown="HotkeyInput_KeyDown" AutomationProperties.Name="Instant translate from clipboard hotkey" />
                             <Button x:Name="TranslateHotkeyButton" Grid.Column="2" Tag="Translate" Click="RecordHotkeyButton_Click" Width="36" Height="36" MinWidth="36" Padding="0" AutomationProperties.Name="Change Instant translate from clipboard hotkey" ToolTipService.ToolTip="Record a new shortcut; Save to apply"><FontIcon Glyph="&#xE70F;" FontSize="15" /></Button>
                         </Grid>
                         <TextBlock Text="The typing shortcut starts when idle and pauses/resumes an active run. Stop is button-only. Focus changes resume automatically when you return to the original application." TextWrapping="Wrap" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
@@ -398,7 +423,7 @@
                         <TextBlock Text="Translate clipboard text with Microsoft Translator. The original and translation appear together in the text box. Choose the target language beside the translate button; English is the default." TextWrapping="Wrap" />
                         <PasswordBox x:Name="TranslationApiKey" Header="Microsoft Translator API key" PasswordRevealMode="Peek" />
                         <HyperlinkButton Content="Set up Microsoft Translator in Azure" NavigateUri="https://portal.azure.com/#create/Microsoft.CognitiveServicesTextTranslation" HorizontalAlignment="Left" />
-                        <TextBox x:Name="TranslationRegion" Header="Azure resource region" PlaceholderText="e.g. eastus — leave blank for a global Translator resource" />
+                        <TextBox x:Name="TranslationRegion" Header="Azure resource region" PlaceholderText="e.g. eastus (leave blank for global)" />
                         <TextBlock Text="Copy the key and region from your Azure resource's Keys and Endpoint page. Regional and multi-service resources require their region; global Translator resources can leave it blank. Save to enable the translate button. Clearing the key disables it. The saved key is encrypted for your Windows account. Clicking Translate sends clipboard text to Microsoft; internet access and API quota are required." TextWrapping="Wrap" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                     </StackPanel>
 

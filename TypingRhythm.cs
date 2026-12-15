@@ -64,8 +64,14 @@ internal sealed class TypingRhythm(Random random)
         return end;
     }
 
-    internal int NoticeTypo(double rhythm) =>
-        Variation(2100, random.NextDouble() < 0.20 ? random.Next(3500, 5101) : random.Next(1450, 3201), rhythm);
+    internal int NoticeTypo(double rhythm, ReadOnlySpan<char> remaining)
+    {
+        // A last correction shouldn't leave the progress bar sitting at 100%.
+        foreach (char c in remaining)
+            if (!char.IsWhiteSpace(c) && !char.IsPunctuation(c))
+                return Variation(2100, random.NextDouble() < 0.20 ? random.Next(3500, 5101) : random.Next(1450, 3201), rhythm);
+        return Variation(950, random.Next(650, 1451), rhythm);
+    }
 
     internal int CorrectionKey(double pace, double rhythm) =>
         (int)Math.Round(Variation(130, random.Next(75, 221), rhythm) / pace);

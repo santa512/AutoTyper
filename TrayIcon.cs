@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 
 namespace AutoTyper;
@@ -19,6 +20,18 @@ internal sealed class TrayIcon(IntPtr window, Func<IReadOnlyList<TrayCommand>> m
     private int _clickX, _clickY;
     internal bool IsVisible { get; private set; }
 
+    internal bool ShowNotification(string title, string detail)
+    {
+        if (_disposed || !IsVisible) return false;
+        const uint modify = 1, info = 0x10, informationIcon = 1, respectQuietTime = 0x80;
+        var data = Data();
+        data.Flags = info;
+        data.InfoTitle = title;
+        data.Info = detail;
+        data.InfoFlags = informationIcon | respectQuietTime;
+        return Shell_NotifyIcon(modify, ref data);
+    }
+
     internal bool Show()
     {
         if (_disposed) return false;
@@ -28,7 +41,13 @@ internal sealed class TrayIcon(IntPtr window, Func<IReadOnlyList<TrayCommand>> m
         if (_icon == IntPtr.Zero) return false;
         var data = Data();
         IsVisible = Shell_NotifyIcon(0, ref data);
-        if (IsVisible) { data.Version = 4; _version4 = Shell_NotifyIcon(4, ref data); }
+        if (IsVisible)
+        {
+            data.Version = 4;
+            _version4 = Shell_NotifyIcon(4, ref data);
+            if (_menuWindow is null)
+                DispatcherQueue.GetForCurrentThread().TryEnqueue(DispatcherQueuePriority.Low, PrepareMenu);
+        }
         return IsVisible;
     }
 
@@ -42,14 +61,20 @@ internal sealed class TrayIcon(IntPtr window, Func<IReadOnlyList<TrayCommand>> m
         }
         if (message != CallbackMessage) return false;
         uint notification = (uint)(lParam.ToInt64() & 0xffff);
+        if (notification == 0x405) // NIN_BALLOONUSERCLICK
+        {
+            CancelPendingClick();
+            InvokeClick("Main", 0, 0);
+            return true;
+        }
         int x = unchecked((short)(wParam.ToInt64() & 0xffff));
         int y = unchecked((short)((wParam.ToInt64() >> 16) & 0xffff));
         if (!_version4 || (x == -1 && y == -1)) { GetCursorPos(out var point); x = point.X; y = point.Y; }
         if (notification == 0x201) _clicks.ButtonDown();
         else if (notification == 0x203)
         {
-            _singleClickTimer?.Stop(); _clicks.DoubleClick();
-            InvokeClick(clickActions().Double, x, y);
+            _singleClickTimer?.Stop();
+            if (_clicks.DoubleClick()) InvokeClick(clickActions().Double, x, y);
         }
         else if (notification == 0x401)
         {
@@ -57,7 +82,13 @@ internal sealed class TrayIcon(IntPtr window, Func<IReadOnlyList<TrayCommand>> m
         }
         else if (notification == 0x400 || (!_version4 && notification == 0x202))
         {
-            if (_clicks.Select())
+            var actions = clickActions();
+            var selection = _clicks.Select(actions.Single, actions.Double);
+            if (selection == TraySelection.Invoke)
+            {
+                InvokeClick(actions.Single, x, y);
+            }
+            else if (selection == TraySelection.Defer)
             {
                 _clickX = x; _clickY = y;
                 if (_singleClickTimer is null)
@@ -87,16 +118,35 @@ internal sealed class TrayIcon(IntPtr window, Func<IReadOnlyList<TrayCommand>> m
     {
         if (_disposed || action == "None") return;
         if (action == "Menu") ShowMenu(x, y);
-        else { _menuWindow?.CloseMenu(); invoke(action); }
+        else { _menuWindow?.HideMenu(); invoke(action); }
+    }
+
+    private TrayMenuWindow GetMenu()
+    {
+        if (_menuWindow is null)
+        {
+            _menuWindow = new TrayMenuWindow(invoke);
+            _menuWindow.Closed += (_, _) => _menuWindow = null;
+        }
+        return _menuWindow;
+    }
+
+    private void PrepareMenu()
+    {
+        // A click or disposal can run before this low-priority callback.
+        if (_disposed || !IsVisible || _menuWindow is not null) return;
+        try { GetMenu().Prepare(menuItems(), theme()); }
+        catch (Exception error)
+        {
+            // A failed preload must not prevent startup. Retry on the next click.
+            _menuWindow?.Close();
+            StartupDiagnostics.Write($"Tray menu preload failed: {error.Message}");
+        }
     }
 
     private void ShowMenu(int x, int y)
     {
-        _menuWindow?.CloseMenu();
-        var menu = new TrayMenuWindow(menuItems(), theme(), invoke);
-        _menuWindow = menu;
-        menu.Closed += (_, _) => { if (ReferenceEquals(_menuWindow, menu)) _menuWindow = null; };
-        menu.ShowAt(x, y);
+        if (!_disposed) GetMenu().ShowAt(x, y, menuItems(), theme());
     }
 
     private NotifyData Data() => new()
@@ -111,7 +161,7 @@ internal sealed class TrayIcon(IntPtr window, Func<IReadOnlyList<TrayCommand>> m
         if (_disposed) return;
         _disposed = true;
         CancelPendingClick();
-        _menuWindow?.CloseMenu();
+        _menuWindow?.Close();
         _menuWindow = null;
         var data = Data();
         Shell_NotifyIcon(2, ref data);

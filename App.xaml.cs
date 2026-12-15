@@ -6,7 +6,7 @@ public partial class App : Application
 {
     private Window? _window;
     private SingleInstance? _instance;
-    internal static ScreenshotNotifications ScreenshotNotifications { get; } = new();
+    internal static DesktopNotifications Notifications { get; } = new();
 
     public App()
     {
@@ -65,13 +65,13 @@ public partial class App : Application
             _instance = null;
             throw;
         }
-        ScreenshotNotifications.Initialize(() => _window.DispatcherQueue.TryEnqueue(() =>
+        Notifications.Initialize(() => _window.DispatcherQueue.TryEnqueue(() =>
         {
             if (_window is MainWindow main) main.ActivateFromNotification();
         }));
         _window.Closed += (_, _) =>
         {
-            ScreenshotNotifications.Dispose();
+            Notifications.Dispose();
             _instance?.Dispose();
             _instance = null;
         };

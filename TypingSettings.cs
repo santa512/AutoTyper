@@ -8,6 +8,7 @@ internal sealed record TypingSettings
     public double Rhythm { get; init; } = 0.5;
     public double MistakeChance { get; init; } = 0.01;
     public double DelaySeconds { get; init; } = 3;
+    public bool NotifyWhenFinished { get; init; }
     public bool MinimizeToTray { get; init; }
     public bool RunOnStartup { get; init; }
     public bool HideFromScreenCapture { get; init; }

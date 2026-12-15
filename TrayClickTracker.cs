@@ -1,17 +1,28 @@
 namespace AutoTyper;
 
-// A double click cancels the deferred single click and consumes its trailing
-// activation. A new physical button-down begins the next independent gesture.
+internal enum TraySelection { Ignore, Invoke, Defer }
+
 internal sealed class TrayClickTracker
 {
-    private bool _pending, _suppressActivation;
-    internal void ButtonDown() => _suppressActivation = false;
-    internal bool Select()
+    private bool _pending, _suppressActivation, _invoked;
+    internal void ButtonDown() => _suppressActivation = _invoked = false;
+
+    internal TraySelection Select(string single, string doubleClick)
     {
-        if (_suppressActivation) return false;
-        _pending = true; return true;
+        if (_suppressActivation) return TraySelection.Ignore;
+        // Wait only if the second click could replace the first action.
+        _pending = single != doubleClick && doubleClick != "None";
+        _invoked = !_pending;
+        return _pending ? TraySelection.Defer : TraySelection.Invoke;
     }
-    internal void DoubleClick() { _pending = false; _suppressActivation = true; }
+
+    internal bool DoubleClick()
+    {
+        _pending = false;
+        _suppressActivation = true;
+        return !_invoked;
+    }
+
     internal bool TakeSingle() { bool result = _pending; _pending = false; return result; }
-    internal void Cancel() { _pending = _suppressActivation = false; }
+    internal void Cancel() { _pending = _suppressActivation = _invoked = false; }
 }

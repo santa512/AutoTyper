@@ -1,6 +1,6 @@
 # Auto Typer — Detailed guide
 
-**Version 0.3.7** · Windows desktop · x64
+**Version 0.3.8** · Windows desktop · x64
 
 Type into other apps with a natural rhythm, capture screenshots, scan QR codes, extract English text offline, and share screenshot links. Global shortcuts and optional tray mode keep the tools within reach.
 
@@ -8,7 +8,7 @@ Type into other apps with a natural rhythm, capture screenshots, scan QR codes, 
 
 ## Choose your download
 
-The main x64 app is v0.3.7. Compact and ARM64 remain on v0.2.2. The recommended download includes the screen tools and tray features. Compact keeps the smaller typing-focused interface.
+The main x64 app is v0.3.8. Compact and ARM64 remain on v0.2.2. The recommended download includes the screen tools and tray features. Compact keeps the smaller typing-focused interface.
 
 | Edition | Download | Size | Included |
 | --- | --- | --- | --- |
@@ -23,7 +23,7 @@ The guide below describes the recommended app; see the [Compact guide](../native
 2. Double-click it. Neither edition needs an installer.
 3. Keep the recommended filename as **AutoTyper.exe**. Its bundled runtimes and English OCR models extract to a local cache on first launch, which can take a moment.
 
-Only your chosen EXE is needed; the checksum is optional verification. Do not download the source ZIP to run the app. The main download is about 114.1 MB because it bundles its runtimes and offline OCR. Compact is under 1 MB and uses Windows system components directly.
+Only your chosen EXE is needed; the checksum is optional verification. Do not download the source ZIP to run the app. The main download includes its runtimes and offline OCR models. Compact is under 1 MB and uses Windows system components directly.
 
 **Upgrading:** choose **Exit** in the old tray menu before starting the new version. Closing a tray-enabled window only hides it. Existing compatible settings and local sharing history are retained. These executables are unsigned, so Windows may show an unknown-publisher or reputation prompt.
 
@@ -57,6 +57,16 @@ The input text stays read-only during a run. The current character is highlighte
 
 **Stop** ends the run. **Pause** and **Resume** keep your place. The pin icon keeps the window above other apps.
 
+## Compact mode
+
+Select the inward arrows beside the pin in the main x64 app. A tall, narrow window keeps your text, countdown, progress and typing controls visible. Pin it above other windows or drag it by its title bar. Select the outward arrows at the bottom left to restore the full window. The separate Auto Typer Compact download is still available for users who want a smaller app.
+
+## Typing notifications
+
+In **Settings → Auto Typer**, check **Notify when typing finishes** and choose **Save**. **Test** sends a sample notification. The option starts off. A completed run sends one notification after the final correction, without including your text. Stopping a run cancels the notification.
+
+If Windows app notifications are unavailable, including when running as administrator, Auto Typer can use the tray icon. Enable **Minimize to tray** in General and save. Check Windows notification settings and Do not disturb if banners are hidden.
+
 ## Clipboard translation
 
 In **Settings → Translation**, enter your **Microsoft Translator API key** and **Azure resource region** from your resource's Keys and Endpoint page, then Save. Regional and multi-service resources require their region (for example `eastus`); global Translator resources leave it blank. The translate button stays disabled until API settings are configured and is disabled again if you clear the key. Copy text, choose a target language from the dropdown beside the input heading (English by default), and click the translate icon. The input shows both **Original** and **Translation (language)**, preserving the original text. Source language is detected automatically. The target language persists between launches.
@@ -85,7 +95,7 @@ Run `dotnet run --project tests/SingleInstance.Tests` for isolated process tests
 
 Enable **Settings → General → Minimize to tray**, then Save. The option is off by default and persists between launches. While enabled, Minimize and Close hide the window in the notification area instead of quitting. Global hotkeys keep working when the main window is hidden. Click the tray icon or open the EXE again to restore the same window.
 
-Right-click the tray icon for **Main**, **QR code**, **OCR / Text extract**, **Screenshot**, **Instant share**, **Settings**, and **Exit**. The menu follows the app's light or dark theme, uses a temporary topmost window, and stays within the monitor work area above the taskbar. Menu entries include icons and the currently registered action shortcuts. Click outside or press Escape to dismiss it; arrow keys navigate enabled actions. Instant Share requires Cloudflare setup; capture tools and Settings are disabled while another operation or settings edit is active. Main always restores the window, and Exit quits and removes the tray icon. Tools started while hidden return to the tray after completion unless you explicitly restore the main window during the operation. Windows may place the icon under its hidden-icons arrow.
+Right-click the tray icon for **Main**, **QR code**, **OCR / Text extract**, **Screenshot**, **Instant share**, typing controls, **Translate clipboard**, **Settings**, and **Exit**. The menu follows the app's light or dark theme, reuses a topmost window prepared after startup, and stays within the monitor work area above the taskbar. Menu entries include icons and the currently registered action shortcuts. Click outside or press Escape to dismiss it; arrow keys navigate enabled actions. Instant Share requires Cloudflare setup; capture tools and Settings are disabled while another operation or settings edit is active. Main always restores the window, and Exit quits and removes the tray icon. Tools started while hidden return to the tray after completion unless you explicitly restore the main window during the operation. Windows may place the icon under its hidden-icons arrow. Drag the icon beside the clock to keep it visible. When upgrading the portable app, reuse the same file location so Windows can remember that choice.
 
 Turning the option off removes the tray icon and restores normal Minimize/Close behavior. Auto Typer recreates the icon if Explorer restarts and keeps the window on the taskbar if icon creation fails. This option does not add Windows startup registration.
 
@@ -117,7 +127,7 @@ OCR model sources, versions, checksums, and license notices are included under `
 
 ### Share screenshots to R2
 
-Open the gear icon for the in-window Settings page. **General** is the default section for startup, tray behavior, theme and encrypted backups. **Auto Typer** contains pace, rhythm, mistake chance and delay. Other sections configure Cloudflare, Hotkeys, Translation and AI summaries. Settings use two columns: vertical navigation on the left and scrollable content on the right. Navigation jumps to each section on the same page. **Back** and **Save** sit together at the bottom right and stay fixed while scrolling. Save stores typing preferences between launches, and Back leaves immediately if nothing changed. With unsaved typing, hotkey or Cloudflare changes, a compact prompt appears above Back and Save: **Yes** saves before leaving; **No** discards the edits. Cloudflare setup is optional when saving typing preferences. Enter your Cloudflare account ID, bucket name, Access Key ID, Secret Access Key, and public bucket URL. The supplied public R2 URL is prefilled. Choose the bucket jurisdiction if it differs from Default. No Worker, server, or command-line setup is required.
+Open the gear icon for the in-window Settings page. **General** is the default section for startup, tray behavior, theme and encrypted backups. **Auto Typer** contains pace, rhythm, mistake chance, delay and typing notifications. Other sections configure Cloudflare, Hotkeys, Translation and AI summaries. Settings show section tabs beside the form. At narrow widths a section picker replaces the tabs. Navigation jumps to each section on the same page. **Back** and **Save** sit together at the bottom right and stay fixed while scrolling. Save stores typing preferences between launches, and Back leaves immediately if nothing changed. With unsaved typing, hotkey or Cloudflare changes, a compact prompt appears above Back and Save: **Yes** saves before leaving; **No** discards the edits. Cloudflare setup is optional when saving typing preferences. Enter your Cloudflare account ID, bucket name, Access Key ID, Secret Access Key, and public bucket URL. The supplied public R2 URL is prefilled. Choose the bucket jurisdiction if it differs from Default. No Worker, server, or command-line setup is required.
 
 Create an [R2 API token](https://developers.cloudflare.com/r2/api/tokens/) with **Object Read & Write** permission scoped to your screenshot bucket. Use its Access Key ID and Secret Access Key, rather than a general Cloudflare bearer token. Enable public access to that same bucket and copy its public URL into the app. Save validates and stores the configuration locally; it does not upload a test file or verify the bucket's public access.
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.8
+
+- Switch the main x64 app to a vertical Compact mode with a title bar, pin, countdown and typing progress.
+- Adapt Settings, live captions and typing controls to narrow windows.
+- Send an optional Windows notification when typing finishes and shorten the pause before the last correction.
+- Prepare the tray menu after startup, remove its outer border and open the main window immediately on the default left click.
+
 ## 0.3.7
 
 - Vary typing speed in short bursts and pause after sentences, line breaks and paragraphs.
