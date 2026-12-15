@@ -14,18 +14,16 @@ const version = tag.slice(1);
 const readme = fs.readFileSync(new URL('../README.md', import.meta.url), 'utf8');
 const files = ['AutoTyper.exe', 'AutoTyper-arm64.exe', 'AutoTyperCompact.exe', 'AutoTyperCompact-arm64.exe',
   'AutoTyper-Setup-x64.msi', 'AutoTyper-Setup-arm64.msi', 'AutoTyperCompact-Setup-x64.msi', 'AutoTyperCompact-Setup-arm64.msi'];
-const assets = files.flatMap(name => [name, `${name}.sha256`]);
+const mainFiles = ['AutoTyper.exe', 'AutoTyper-Setup-x64.msi'];
 const downloads = [...html.matchAll(/href="https:\/\/github.com\/santa512\/AutoTyper\/releases\/(?:download\/([^/]+)|latest\/download)\/([^"?#]+)"/g)].map(match => [match[0], match[1] ?? 'latest', match[2]]);
-assert(downloads.length >= 4, 'Both editions and checksums have direct download links');
+assert.deepEqual(downloads.map(([, , name]) => name).sort(), [...files].sort(), 'Each app and installer appears once');
+assert(!/checksum|sha-?256/i.test(html), 'Verification files stay off the download page');
+assert(html.includes('Your text.<br>Natural <span>rhythm.</span>'), 'The headline uses Natural rhythm');
 for (const [, actualTag, asset] of downloads) {
-  const expected = /^AutoTyper(?:\.exe|\.exe\.sha256|-Setup-x64\.msi(?:\.sha256)?)$/.test(asset) ? 'latest' : 'v0.2.2';
+  const expected = mainFiles.includes(asset) ? 'latest' : 'v0.2.2';
   assert.equal(actualTag, expected, 'Main x64 is current; legacy editions stay on v0.2.2');
-  assert(assets.includes(asset), `Known release asset: ${asset}`);
-}
-for (const asset of assets) {
-  assert(downloads.some(([, , name]) => name === asset), `Page links to ${asset}`);
-  const expected = ['AutoTyper.exe', 'AutoTyper.exe.sha256', 'AutoTyper-Setup-x64.msi', 'AutoTyper-Setup-x64.msi.sha256'].includes(asset) ? tag : 'v0.2.2';
-  assert(readme.includes(`/releases/download/${expected}/${asset}`), `README links to ${asset}`);
+  const url = `/releases/download/${expected === 'latest' ? tag : expected}/${asset}`;
+  assert(readme.includes(url + ')') && readme.includes(url + '.sha256)'), `README links to ${asset} and its checksum`);
 }
 assert(html.includes(`VERSION ${version}`) && html.includes(`Download ${tag}`), 'Visible page version and title are current');
 assert(/Groq/.test(html) && /live captions/i.test(html) && /typo corrections/i.test(html) && !/voice preview/i.test(html), 'Current features are documented');
@@ -33,9 +31,9 @@ assert(!/\bWinUI\b|\bWin32\b/i.test(html), 'Public page uses edition names');
 assert(html.indexOf('/AutoTyper.exe"') < html.indexOf('/AutoTyperCompact.exe"'), 'Main app is the default download');
 assert(/14 days/.test(html) && /tray/i.test(html) && /English/.test(html), 'Current features are documented');
 assert(/Microsoft Translator/.test(html) && /encrypted backup/.test(html) && /Six global shortcuts/.test(html), 'Translation, backup and sixth hotkey are documented');
-assert(/ARM64/.test(html) && /Run on startup/.test(html) && /Setup MSI/.test(html), 'Architectures, startup and setup downloads are documented');
+assert(/ARM64/.test(html) && /Run on startup/.test(html) && /Download installer/.test(html), 'Architectures, startup and setup downloads are documented');
 assert(!/\b(?:MiB|KiB)\b/.test(html + readme), 'Public download sizes use decimal units');
-assert(html.includes('See release for size') && html.includes('238.6 KB'), 'Offline labels avoid stale main-release sizes');
+assert(html.includes('data-download-size="AutoTyper.exe"></span>') && html.includes('238.6 KB'), 'Offline labels avoid stale main-release sizes');
 
 async function metadataCase(failedTag) {
   const labels = { 'AutoTyper.exe': { textContent: 'fallback' }, 'AutoTyperCompact.exe': { textContent: 'fallback' } };

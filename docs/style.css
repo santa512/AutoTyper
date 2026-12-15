@@ -25,6 +25,7 @@ h1>span{color:var(--accent)}
 .download:hover{background:var(--accent-hover);text-decoration:none}
 .download>span{font-size:24px;line-height:1}
 .meta{margin:16px 0 0;color:var(--muted);font-size:15px}
+.meta [data-download-size]:not(:empty)::before{content:" · "}
 .alt-links{display:flex;flex-wrap:wrap;gap:8px 24px;margin:20px 0 0;font-size:15px}
 .alt-links a{color:var(--accent)}
 
@@ -68,14 +69,13 @@ mark{background:var(--yellow);color:#111;border-radius:2px;padding:0 2px}
 .others{padding:88px 0}
 .others h2{margin-bottom:12px}
 .hint{color:var(--muted);font-size:16px;margin:0 0 28px;max-width:640px}
-.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
-table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap;font-size:16px}
-th,td{padding:16px 20px;border-bottom:1px solid var(--line)}
-tbody tr:last-child>*{border-bottom:0}
-thead th{font-size:14px;font-weight:500;color:var(--muted);background:var(--tint)}
-tbody th{font-weight:600}
-td a{color:var(--accent);font-weight:500}
-td a.sum{color:var(--muted);font-weight:400;font-size:14px;margin-left:10px}
+.edition,.edition-links{display:flex;align-items:center;flex-wrap:wrap;gap:12px 24px}
+.edition{justify-content:space-between;padding:20px 0;font-size:16px}
+.edition h3,.edition p{margin:0}
+.edition p{color:var(--muted)}
+.edition-links{color:var(--accent);font-weight:500}
+.others details,.others details .edition{border-top:1px solid var(--line)}
+.others summary{padding:16px 0;cursor:pointer;font-size:16px;font-weight:500}
 
 /* Privacy */
 .privacy{padding:72px 0;text-align:center}
