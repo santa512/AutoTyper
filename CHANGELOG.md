@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.10
+
+- Highlight long dashes, unusual spaces and characters that may type incorrectly with the active keyboard layout.
+- Choose **Fix all** to replace common punctuation and spaces in one undoable edit. Characters without a suitable replacement stay highlighted.
+- Warn before typing from the Start button, hotkey or tray. Choose **Type anyway** to continue for one run.
+
 ## 0.3.9
 
 - Fix a startup crash when a browser saves the portable x64 app as `AutoTyper (1).exe` or the file is renamed manually.

@@ -1,6 +1,6 @@
 # Auto Typer — Detailed guide
 
-**Version 0.3.9** · Windows desktop · x64
+**Version 0.3.10** · Windows desktop · x64
 
 Type into other apps with a natural rhythm, capture screenshots, scan QR codes, extract English text offline, and share screenshot links. Global shortcuts and optional tray mode keep the tools within reach.
 
@@ -8,7 +8,7 @@ Type into other apps with a natural rhythm, capture screenshots, scan QR codes, 
 
 ## Choose your download
 
-The main x64 app is v0.3.9. Compact and ARM64 remain on v0.2.2. The recommended download includes the screen tools and tray features. Compact keeps the smaller typing-focused interface.
+The main x64 app is v0.3.10. Compact and ARM64 remain on v0.2.2. The recommended download includes the screen tools and tray features. Compact keeps the smaller typing-focused interface.
 
 | Edition | Download | Size | Included |
 | --- | --- | --- | --- |
@@ -56,6 +56,14 @@ Compare the result with the hash in the accompanying checksum file.
 The input text stays read-only during a run. The current character is highlighted even while the destination app has focus; during corrections, the highlight returns to the character being fixed. A thin, full-width progress line sits below the input, with the character count and status above it. Hover over status for activity details.
 
 **Stop** ends the run. **Pause** and **Resume** keep your place. The pin icon keeps the window above other apps.
+
+## Fix special characters
+
+Amber highlights mark characters that may type incorrectly in some apps, especially over remote desktop. Auto Typer checks the active keyboard layout and also flags long dashes (– and —), unusual spaces and invisible formatting characters. Ordinary line breaks and tabs are allowed.
+
+Click **Fix all** above **Start** to replace common punctuation and spaces in one edit. For example, long dashes become regular hyphens (`-`) and curly quotes become straight quotes. Characters without a keyboard equivalent, such as emoji, stay highlighted for manual editing. Fixing the text never starts a typing run.
+
+If any highlights remain when you start from the main window, Compact mode, the tray or the global hotkey, edit the text or choose **Type anyway**. The override applies to this run only. If the ready delay is zero, **Type anyway** gives you three seconds to focus the destination.
 
 ## Compact mode
 

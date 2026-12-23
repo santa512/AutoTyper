@@ -1,5 +1,29 @@
 using AutoTyper;
 
+static bool PlainKey(char c) => c is >= ' ' and <= '~';
+Require(KeyboardTextCheck.Find("Yes! - 12\t#\r\nLine 2\n", PlainKey).Count == 0,
+    "Ordinary keys, Enter and Tab are accepted");
+Require(KeyboardTextCheck.Find("–—-−\u00a0\u200B", _ => true).Count == 5,
+    "Long dashes, minus signs and invisible separators stay flagged even on permissive layouts");
+Require(KeyboardTextCheck.Find("é", c => c == 'é').Count == 0 && KeyboardTextCheck.Find("é", PlainKey).Count == 1,
+    "Checks use the active layout");
+string mixed = "ab\r\n“e\u0301”👩‍💻—";
+var issues = KeyboardTextCheck.Find(mixed, PlainKey);
+Require(issues.Select(i => mixed.Substring(i.Start, i.Length)).SequenceEqual(new[] { "“", "e\u0301", "”", "👩‍💻", "—" }),
+    "Selection offsets preserve CRLF and whole graphemes");
+Require(KeyboardTextCheck.Find("", PlainKey).Count == 0, "Clearing the editor clears the warning");
+static string Fix(string input) => KeyboardTextCheck.FixAll(input, KeyboardTextCheck.Find(input, PlainKey));
+Require(Fix("“It’s”\u00a0a—b–c…\r\n\t‐‑‒−") == "\"It's\" a-b-c...\r\n\t----",
+    "Fix all replaces punctuation and spaces and preserves line breaks and tabs");
+Require(Fix("A\u200B\uFEFFB\u00ADC！") == "ABC!", "Remove invisible separators and narrow full-width punctuation");
+string partial = Fix(mixed);
+Require(partial == "ab\r\n\"e\u0301\"👩‍💻-" && Fix(partial) == partial &&
+        KeyboardTextCheck.Find(partial, PlainKey).Count == 2,
+    "Fix all leaves unconvertible graphemes intact and still flagged");
+Require(KeyboardTextCheck.Find("—", _ => false).Single().Replacement is null,
+    "Do not replace a dash with a key missing from the active layout");
+Require(Fix("Just a - hyphen.") == "Just a - hyphen.", "Clean text stays unchanged");
+
 var rhythm = new TypingRhythm(new Random(37));
 int[] Samples(Func<int> sample) => Enumerable.Range(0, 1000).Select(_ => sample()).ToArray();
 int BeforeLast(string text, double pace = 1, double variation = .5) =>

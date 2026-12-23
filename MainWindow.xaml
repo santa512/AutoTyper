@@ -88,6 +88,7 @@
                     <Grid>
                         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <Grid VerticalAlignment="Top">
                     <TextBox
                         x:Name="SourceBox" AutomationProperties.Name="Practice text" VerticalAlignment="Top" Height="100"
                         Grid.Column="0"
@@ -99,6 +100,10 @@
                         ScrollViewer.VerticalScrollBarVisibility="Auto"
                         TextChanged="SourceBox_TextChanged"
                         Text="The best way to improve your typing is to practice at a comfortable pace." />
+                    <Canvas x:Name="CharacterMarks" IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw">
+                        <Path x:Name="CharacterHighlights" Fill="#55FFAA00" Stroke="#E3EC9400" StrokeThickness="1" />
+                    </Canvas>
+                    </Grid>
                         <Expander x:Name="MainSummaryPanel" Grid.Column="1" Margin="12,0,0,0" HorizontalAlignment="Stretch" Header="AI summary" Width="300" Visibility="Collapsed" HorizontalContentAlignment="Stretch" VerticalAlignment="Top">
                             <StackPanel Spacing="8">
                                 <TextBlock x:Name="MainSummaryStatus" FontSize="12" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
@@ -167,9 +172,27 @@
         </Grid>
 
         <Grid x:Name="Footer" Grid.Row="2" Margin="0,20,0,0" ColumnSpacing="12">
-            <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+            <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
             <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-            <StackPanel x:Name="CompactActions" Grid.Row="2" Visibility="Collapsed" Orientation="Horizontal"
+            <Grid x:Name="CharacterNotice" Grid.Row="2" Grid.ColumnSpan="3" Visibility="Collapsed"
+                  ColumnSpacing="10" Margin="0,0,0,6">
+                <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                <Grid x:Name="CharacterMessage" HorizontalAlignment="Right" VerticalAlignment="Center" ColumnSpacing="6">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                    <FontIcon Glyph="&#xE7BA;" FontSize="14" Foreground="{ThemeResource SystemFillColorCautionBrush}" />
+                    <TextBlock x:Name="CharacterWarning" Grid.Column="1" TextWrapping="Wrap" FontSize="13"
+                               AutomationProperties.LiveSetting="Assertive" />
+                </Grid>
+                <StackPanel x:Name="CharacterActions" Grid.Column="1" HorizontalAlignment="Right" Orientation="Horizontal"
+                            Spacing="{Binding Spacing, ElementName=TypingActions}">
+                    <Button x:Name="FixAllCharacters" Content="Fix all" Click="FixAllCharacters_Click"
+                            MinWidth="{Binding MinWidth, ElementName=StopButton}" FontSize="12" Padding="4,3" MinHeight="28" />
+                    <Button x:Name="TypeAnyway" Visibility="Collapsed" Content="Type anyway" Click="StartPauseButton_Click"
+                            MinWidth="{Binding MinWidth, ElementName=StartPauseButton}" FontSize="12" Padding="4,3" MinHeight="28" />
+                </StackPanel>
+            </Grid>
+            <StackPanel x:Name="CompactActions" Grid.Row="3" Visibility="Collapsed" Orientation="Horizontal"
                         VerticalAlignment="Center" Spacing="6">
                 <Button x:Name="ExpandButton" Click="CompactMode_Click" Width="32" Height="32" MinWidth="32" Padding="0"
                         AutomationProperties.Name="Restore full window" ToolTipService.ToolTip="Restore full window">
@@ -184,7 +207,7 @@
                            ToolTipService.ToolTip="{Binding Text, ElementName=RegionSelectionText}"
                            TextTrimming="CharacterEllipsis" AutomationProperties.LiveSetting="Polite"
                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                <StackPanel x:Name="RegionTools" Grid.Row="1" Orientation="Horizontal" Spacing="8">
+                <StackPanel x:Name="RegionTools" Grid.Row="3" Orientation="Horizontal" Spacing="8">
                     <Button x:Name="CaptionsButton" Click="Captions_Click" Width="36" Height="36" MinWidth="36" Padding="0" AutomationProperties.Name="Live captions" ToolTipService.ToolTip="Live English captions · System audio, with optional microphone"><TextBlock Text="CC" FontSize="14" FontWeight="Bold" /></Button>
                     <Button x:Name="QrToolButton" Tag="QR" Click="RegionButton_Click" Width="36" Height="36" MinWidth="36" Padding="0"
                             AutomationProperties.Name="Scan QR code" ToolTipService.ToolTip="Scan QR code">
@@ -220,12 +243,12 @@
 
                     </Button>
                 </StackPanel>
-                <ToggleSwitch x:Name="CopyResultToggle" Grid.Row="1" Grid.Column="1" IsOn="False" MinWidth="0" FontSize="12"
+                <ToggleSwitch x:Name="CopyResultToggle" Grid.Row="3" Grid.Column="1" IsOn="False" MinWidth="0" FontSize="12"
                                   VerticalAlignment="Center"
                                   OnContent="Copy result to clipboard" OffContent="Copy result to clipboard"
                                   AutomationProperties.Name="Copy result to clipboard"
                                   ToolTipService.ToolTip="QR and Text Extract: also copy recognized text. Translate: copy the original and translation. Screenshot: copy image instead of Save As. Share: copies the public link." />
-            <StackPanel x:Name="TypingActions" Grid.Row="1" Grid.Column="2" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+            <StackPanel x:Name="TypingActions" Grid.Row="3" Grid.Column="2" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
                 <Button
                     x:Name="StopButton"
                     Content="Pause"

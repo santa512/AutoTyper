@@ -94,15 +94,17 @@ public sealed partial class MainWindow
 
         Footer.Margin = new Thickness(0, _compactMode ? 6 : compact ? 12 : 20, 0, 0);
         Grid.SetColumnSpan(RegionTools, compact ? 3 : 1);
-        Grid.SetRow(CopyResultToggle, compact ? 2 : 1);
+        Grid.SetRow(RegionTools, compact ? 1 : 3);
         Grid.SetColumn(CopyResultToggle, compact ? 0 : 1);
         CopyResultToggle.OnContent = CopyResultToggle.OffContent = narrow ? "Copy result" : "Copy result to clipboard";
-        Grid.SetRow(TypingActions, compact ? 2 : 1);
-        TypingActions.Margin = CopyResultToggle.Margin = new Thickness(0, compact && !_compactMode ? 8 : 0, 0, 0);
+        RegionTools.Margin = new Thickness(0, 0, 0, compact && !_compactMode ? 8 : 0);
         StopButton.MinWidth = narrow ? 72 : 88;
         StartPauseButton.MinWidth = narrow ? 80 : 100;
 
         bool stack = width < 660;
+        Grid.SetColumnSpan(CharacterMessage, stack ? 2 : 1);
+        Grid.SetRow(CharacterActions, stack ? 1 : 0);
+        CharacterNotice.RowSpacing = stack ? 5 : 0;
         Grid.SetRow(MainSummaryPanel, stack ? 1 : 0);
         Grid.SetColumn(MainSummaryPanel, stack ? 0 : 1);
         MainSummaryPanel.Margin = stack ? new Thickness(0, 12, 0, 0) : new Thickness(12, 0, 0, 0);

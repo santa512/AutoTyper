@@ -907,6 +907,7 @@ public sealed partial class MainWindow : Window
         _summaryRequestOverride = summaryRequest;
         _summarySettings = initialSummary ?? (registerHotkeys ? SummarySettingsStore.Load() : new());
         InitializeResponsiveLayout();
+        InitializeCharacterCheck();
         InitializeGeneralSettings();
         SettingsScroller.SizeChanged += (_, _) => UpdateSettingsEndPadding();
         _translationSettings = registerHotkeys ? TranslationSettingsStore.Load() : new();
@@ -1082,7 +1083,9 @@ public sealed partial class MainWindow : Window
     }
     private async void StartPauseButton_Click(object sender, RoutedEventArgs e)
     {
-        if (_isReadingClipboard || _isSelectingRegion || _isClosing) return;
+        if (_isReadingClipboard || _isSelectingRegion || _isClosing || _sharingCompletion is not null) return;
+        bool overrideRequested = ReferenceEquals(sender, TypeAnyway);
+        if (overrideRequested && (_isRunning || _warnedText != SourceBox.Text)) return;
         if (_isRunning)
         {
             if (_isPaused)
@@ -1123,6 +1126,12 @@ public sealed partial class MainWindow : Window
             return;
         }
 
+        IntPtr checkedLayout = NativeKeyboard.TargetLayout();
+        if (!overrideRequested && WarnAboutCharacters(checkedLayout)) return;
+        // A warning shown for a hotkey brings the editor to the foreground. Allow time
+        // to refocus a destination even if the normal hotkey delay is zero.
+        double delaySeconds = overrideRequested && ReadyDelayBox.Value == 0 ? 3 : ReadyDelayBox.Value;
+        HideCharacterNotice();
         BuildSourceTextOffsets();
         _sourceIndex = 0;
         _hasProgress = true;
@@ -1150,7 +1159,7 @@ public sealed partial class MainWindow : Window
 
         try
         {
-            await RunSimulationAsync(_cancellation.Token);
+            await RunSimulationAsync(_cancellation.Token, delaySeconds, checkedLayout, overrideRequested);
         }
         catch (OperationCanceledException) when (_cancellation.IsCancellationRequested)
         {
@@ -1175,6 +1184,7 @@ public sealed partial class MainWindow : Window
             ClipboardButton.IsEnabled = true;
             SourceBox.IsHitTestVisible = true;
             SourceBox.SelectionLength = 0;
+            if (_warnedText is null) RefreshCharacterCheck();
             ReadyDelayBox.IsEnabled = true;
             RecordHotkeyButton.IsEnabled = _windowSubclassed;
             _targetWindow = IntPtr.Zero;
@@ -1224,9 +1234,10 @@ public sealed partial class MainWindow : Window
         UpdateProgressText();
     }
 
-    private async Task RunSimulationAsync(CancellationToken cancellationToken)
+    private async Task RunSimulationAsync(CancellationToken cancellationToken, double delaySeconds,
+        IntPtr checkedLayout, bool confirmed)
     {
-        await RunReadyCountdownAsync(cancellationToken);
+        await RunReadyCountdownAsync(cancellationToken, delaySeconds);
         await WaitIfPausedAsync(cancellationToken);
         _typingFocusTarget = TypingFocusTarget.Capture(_windowHandle);
         _targetWindow = NativeKeyboard.GetForegroundWindow();
@@ -1235,6 +1246,13 @@ public sealed partial class MainWindow : Window
             throw new InvalidOperationException("Focus another app during the ready delay, then start again.");
         }
 
+        // Windows can assign a different keyboard layout to each window.
+        IntPtr targetLayout = NativeKeyboard.TargetLayout();
+        if (!confirmed && targetLayout != checkedLayout && WarnAboutCharacters(targetLayout))
+        {
+            StatusText.Text = "Check the target keyboard layout";
+            return;
+        }
         var timing = new TypingRhythm(_random);
         PendingCorrection? pending = null;
         while (_sourceIndex < _source.Length || pending is not null)
@@ -1287,9 +1305,9 @@ public sealed partial class MainWindow : Window
         if (!_isClosing) SharingError.Text = error ?? "";
     }
 
-    private async Task RunReadyCountdownAsync(CancellationToken cancellationToken)
+    private async Task RunReadyCountdownAsync(CancellationToken cancellationToken, double delaySeconds)
     {
-        int remainingMilliseconds = (int)Math.Round(ReadyDelayBox.Value * 1000);
+        int remainingMilliseconds = (int)Math.Round(delaySeconds * 1000);
         if (remainingMilliseconds <= 0)
         {
             return;
@@ -1325,6 +1343,7 @@ public sealed partial class MainWindow : Window
 
     private void SourceBox_TextChanged(object sender, TextChangedEventArgs e)
     {
+        if (CharacterNotice is not null && !_isRunning && _checkedText != SourceBox.Text) RefreshCharacterCheck();
         UpdateSummaryButton();
         UpdateSummarySourceStatus();
         if (!_isRunning)
@@ -1819,6 +1838,8 @@ public sealed partial class MainWindow : Window
         UIntPtr subclassId,
         IntPtr refData)
     {
+        if (message == 0x0051) // WM_INPUTLANGCHANGE
+            DispatcherQueue.TryEnqueue(() => { if (!_isClosing && !_isRunning && _warnedText is null) RefreshCharacterCheck(); });
         // Apply a DPI-scaled native resize limit, including when shortcuts are disabled.
         if (message == 0x0024 && lParam != IntPtr.Zero) // WM_GETMINMAXINFO
         {
