@@ -29,22 +29,33 @@ internal static class NativeKeyboard
         SendPair(0, (ushort)scan, 0x0008);
     }
 
-    private static IntPtr TargetLayout()
+    internal static IntPtr TargetLayout()
     {
         uint thread = GetWindowThreadProcessId(GetForegroundWindow(), IntPtr.Zero);
         return GetKeyboardLayout(thread);
     }
 
-    private static bool TrySendPhysicalCharacter(char character)
+    internal static bool HasPhysicalKey(char character, IntPtr layout) =>
+        character is '\r' or '\n' or '\t' || TryMapKey(character, layout, out _, out _);
+
+    private static bool TryMapKey(char character, IntPtr layout, out uint scan, out bool shift)
     {
-        IntPtr layout = TargetLayout();
+        scan = 0;
+        shift = false;
+        if (char.IsControl(character) || char.IsSurrogate(character)) return false;
         short mapping = VkKeyScanEx(character, layout);
         // Avoid synthesizing Ctrl/Alt shortcuts for characters requiring AltGr.
         if (mapping == -1 || ((mapping >> 8) & ~1) != 0) return false;
         ushort key = (ushort)(mapping & 0xff);
-        uint scan = MapVirtualKeyEx(key, 0, layout);
-        if (scan == 0) return false;
-        bool shift = (mapping & 0x100) != 0;
+        scan = MapVirtualKeyEx(key, 0, layout);
+        shift = (mapping & 0x100) != 0;
+        return scan != 0;
+    }
+
+    private static bool TrySendPhysicalCharacter(char character)
+    {
+        IntPtr layout = TargetLayout();
+        if (!TryMapKey(character, layout, out uint scan, out bool shift)) return false;
         if (char.IsLetter(character) && (GetKeyState(0x14) & 1) != 0) shift = !shift;
         ushort shiftScan = (ushort)MapVirtualKeyEx(0xA0, 0, layout);
         var inputs = new List<Input>();
